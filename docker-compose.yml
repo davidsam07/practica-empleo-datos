@@ -1,0 +1,29 @@
+# Base de datos del almacén (MySQL 8.0) para desarrollo local.
+# Al arrancar por primera vez ejecuta los scripts de sql/ en orden y da al
+# usuario local los roles de la base de datos.
+#   docker compose up -d
+# Conexión (Pentaho, MySQL Workbench): localhost:3307, base almacen_empleo,
+# usuario practica, contraseña practica. Son credenciales solo para uso local.
+# Se usa el puerto 3307 para no chocar con un MySQL instalado en el 3306.
+services:
+  almacen:
+    image: mysql:8.0
+    container_name: almacen_empleo_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: practica
+      MYSQL_DATABASE: almacen_empleo
+      MYSQL_USER: practica
+      MYSQL_PASSWORD: practica
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./sql/01_crear_almacen.sql:/docker-entrypoint-initdb.d/01_crear_almacen.sql:ro
+      - ./sql/02_dimensiones_fijas.sql:/docker-entrypoint-initdb.d/02_dimensiones_fijas.sql:ro
+      - ./sql/03_vistas.sql:/docker-entrypoint-initdb.d/03_vistas.sql:ro
+      - ./sql/04_seguridad.sql:/docker-entrypoint-initdb.d/04_seguridad.sql:ro
+      - ./docker/05_usuario_local.sql:/docker-entrypoint-initdb.d/05_usuario_local.sql:ro
+      - datos_mysql:/var/lib/mysql
+
+volumes:
+  datos_mysql:

@@ -1,0 +1,23 @@
+familia_profesional;isced_codigo;isced_nombre;justificacion
+Act. Físicas y Deportivas;10;Servicios;ISCED-F 1014 Deportes
+Administración y Gestión;04;Negocios, administración y derecho;ISCED-F 0411-0415 Contabilidad, gestión y administración
+Agraria;08;Agricultura, ganadería, silvicultura, pesca y veterinaria;ISCED-F 081-082 Agricultura y silvicultura
+Artes Gráficas;02;Artes y humanidades;ISCED-F 0211 Técnicas audiovisuales y producción de medios (incluye impresión y edición)
+Comercio y Marketing;04;Negocios, administración y derecho;ISCED-F 0414 Marketing y publicidad y 0416 Comercio
+Edificación y Obra Civil;07;Ingeniería, industria y construcción;ISCED-F 073 Arquitectura y construcción
+Electricidad y Electrónica;07;Ingeniería, industria y construcción;ISCED-F 0713 Electricidad y energía y 0714 Electrónica
+Energía y Agua;07;Ingeniería, industria y construcción;ISCED-F 0713 Electricidad y energía
+Fabricación Mecánica;07;Ingeniería, industria y construcción;ISCED-F 0715 Mecánica y metalurgia
+Hostelería y Turismo;10;Servicios;ISCED-F 1013 Hostelería y 1015 Viajes y turismo
+Imagen Personal;10;Servicios;ISCED-F 1012 Peluquería y estética
+Imagen y Sonido;02;Artes y humanidades;ISCED-F 0211 Técnicas audiovisuales y producción de medios
+Industrias Alimentarias;07;Ingeniería, industria y construcción;ISCED-F 0721 Procesado de alimentos
+Informática y Comunicaciones;06;Informática;ISCED-F 061 Tecnologías de la información y la comunicación
+Instalación y Mantenimiento;07;Ingeniería, industria y construcción;ISCED-F 0715 Mecánica y metalurgia y 0713 Electricidad y energía
+Marítimo-Pesquera;08;Agricultura, ganadería, silvicultura, pesca y veterinaria;ISCED-F 0831 Pesca (la parte de navegación sería 1041 Transporte: se asigna por la parte mayoritaria, a revisar)
+Química;07;Ingeniería, industria y construcción;ISCED-F 0711 Ingeniería química y procesos
+Sanidad;09;Salud y servicios sociales;ISCED-F 091 Salud
+Seguridad y Medio Ambiente;10;Servicios;ISCED-F 103 Servicios de seguridad
+Serv. Sociocult. y a la Comunidad;09;Salud y servicios sociales;ISCED-F 092 Bienestar (incluye Educación Infantil, que sería 0112: a revisar)
+Transp. y Manten. de Vehículos;07;Ingeniería, industria y construcción;ISCED-F 0716 Vehículos de motor, barcos y aeronaves
+Otras familias profesionales (1);;;Agrupa varias familias pequeñas de distintos campos: no se puede asignar a uno solo

@@ -1,0 +1,5 @@
+# Los datos originales se guardan byte a byte, sin convertir los finales de línea
+data/raw/** -text
+*.gz binary
+*.png binary
+*.docx binary

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+~$*
+
+# El informe de la UA no tiene licencia abierta: se descarga con scripts/descargar_informe_ua.py
+data/raw/ua/*.pdf
+
+# Salidas de auditoría del ETL: se regeneran al ejecutar las transformaciones
+data/processed/rechazos/
+
+# Chuleta personal para explicar las fuentes en clase (no forma parte de la entrega)
+docs/Origen_de_los_datos.docx

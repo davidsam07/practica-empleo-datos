@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>ETL_INI_limpieza_univbase_universidad</name>
+    <description>Limpieza de la inserción de egresados por universidad (UNIVbase): totales redundantes, valores faltantes y formatos.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+      <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+      <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+      <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Duplicados y redundancia: las filas &quot;Total&quot;, &quot;Total Públicas&quot;... repiten cifras de la tabla nacional,
+y el % de temporales es 100 menos el de indefinidos. No se cargan.
+Valores faltantes: casillas vacías por secreto estadístico. Errores: 24.147,35 a número y &quot;4 años&quot; a 4.</note>
+      <xloc>656</xloc><yloc>448</yloc><width>620</width><heigth>56</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Tasa de afiliación (gzip)</from><to>Orden común (tasa)</to><enabled>Y</enabled></hop>
+    <hop><from>Base media de cotización (gzip)</from><to>Indicador de base media</to><enabled>Y</enabled></hop>
+    <hop><from>Indicador de base media</from><to>Orden común (base)</to><enabled>Y</enabled></hop>
+    <hop><from>Tipo de contrato (gzip)</from><to>Orden común (contrato)</to><enabled>Y</enabled></hop>
+    <hop><from>Orden común (tasa)</from><to>¿Fila de totales?</to><enabled>Y</enabled></hop>
+    <hop><from>Orden común (base)</from><to>¿Fila de totales?</to><enabled>Y</enabled></hop>
+    <hop><from>Orden común (contrato)</from><to>¿Fila de totales?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Fila de totales?</from><to>Totales redundantes</to><enabled>Y</enabled></hop>
+    <hop><from>¿Fila de totales?</from><to>¿Valor publicado?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Valor publicado?</from><to>Valor no publicado</to><enabled>Y</enabled></hop>
+    <hop><from>¿Valor publicado?</from><to>Indicador a medida del almacén</to><enabled>Y</enabled></hop>
+    <hop><from>Indicador a medida del almacén</from><to>¿Medida redundante?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Medida redundante?</from><to>Temporales = 100 - indefinidos</to><enabled>Y</enabled></hop>
+    <hop><from>¿Medida redundante?</from><to>Sexo a código</to><enabled>Y</enabled></hop>
+    <hop><from>Sexo a código</from><to>Años desde el egreso</to><enabled>Y</enabled></hop>
+    <hop><from>Años desde el egreso</from><to>Convertir tipos</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir tipos</from><to>Campos de staging</to><enabled>Y</enabled></hop>
+    <hop><from>Campos de staging</from><to>Sin filas duplicadas</to><enabled>Y</enabled></hop>
+    <hop><from>Sin filas duplicadas</from><to>stg_univbase_universidad</to><enabled>Y</enabled></hop>
+    <hop><from>Rechazos de conversión: mensaje en una línea</from><to>Rechazos de conversión</to><enabled>Y</enabled></hop>
+    <hop><from>Fila duplicada: mensaje en una línea</from><to>Fila duplicada</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir tipos</from><to>Rechazos de conversión: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Sin filas duplicadas</from><to>Fila duplicada: mensaje en una línea</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Preparar staging</name>
+    <type>ExecSQL</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>N</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>CREATE TABLE IF NOT EXISTS stg_univbase_universidad (
+  fichero VARCHAR(255), universidad VARCHAR(120) NOT NULL, ambito VARCHAR(120) NOT NULL, momento TINYINT NOT NULL,
+  sexo CHAR(1) NOT NULL, promocion CHAR(9) NOT NULL, indicador VARCHAR(50) NOT NULL, valor DECIMAL(12,2) NOT NULL,
+  PRIMARY KEY (universidad, ambito, momento, sexo, promocion, indicador));
+TRUNCATE TABLE stg_univbase_universidad;</sql>
+    <set_params>N</set_params>
+    <insert_field/><update_field/><delete_field/><read_field/>
+    <arguments></arguments>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tasa de afiliación (gzip)</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/raw/univbase/GRADO_TASAAFIL</name>
+      <filemask>px_afil_grado_tasaafil_ambito_sexo_univ\.csv\.gz</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>GZip</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>universidad</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>ambito</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>indicador</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>anios</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>sexo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>periodo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>valor</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>128</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Orden común (tasa)</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>universidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>indicador</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anios</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>sexo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>periodo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>valor</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>304</xloc><yloc>128</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Base media de cotización (gzip)</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/raw/univbase/GRADO_BCM</name>
+      <filemask>px_afil_grado_bcm_ambito_sexo_univ\.csv\.gz</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>GZip</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>universidad</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>ambito</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>anios</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>sexo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>periodo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>valor</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Indicador de base media</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>indicador</name><type>String</type><format/><currency/><decimal/><group/><nullif>BCM Anual</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>304</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Orden común (base)</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>universidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>indicador</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anios</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>sexo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>periodo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>valor</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>480</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tipo de contrato (gzip)</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/raw/univbase/GRADO_TCONTRATO</name>
+      <filemask>px_afil_grado_tcontrato_ambito_sexo_univ\.csv\.gz</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>GZip</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>universidad</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>ambito</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>anios</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>sexo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>indicador</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>periodo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>valor</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>352</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Orden común (contrato)</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>universidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>indicador</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anios</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>sexo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>periodo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>valor</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>304</xloc><yloc>352</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Fila de totales?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Totales redundantes</send_true_to>
+    <send_false_to>¿Valor publicado?</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>universidad</leftvalue><function>STARTS WITH</function><rightvalue/><value><name>constant</name><type>String</type><text>Total</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>656</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Totales redundantes</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>656</xloc><yloc>400</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Valor publicado?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Indicador a medida del almacén</send_true_to>
+    <send_false_to>Valor no publicado</send_false_to>
+    <compare><condition><negated>Y</negated><leftvalue>valor</leftvalue><function>REGEXP</function><rightvalue/><value><name>constant</name><type>String</type><text>\s*(\.{1,2}|-)?\s*</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>832</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Valor no publicado</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>832</xloc><yloc>400</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Indicador a medida del almacén</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>indicador</field_to_use>
+    <target_field>medida</target_field>
+    <non_match_default/>
+    <fields><field><source_value>Tasa de afiliación</source_value><target_value>tasa_afiliacion</target_value></field><field><source_value>Tasa de afiliación (sin internacionales)</source_value><target_value>tasa_afiliacion_sin_internacionales</target_value></field><field><source_value>BCM Anual</source_value><target_value>base_media_cotizacion</target_value></field><field><source_value>% de Indefinidos</source_value><target_value>pct_indefinidos</target_value></field><field><source_value>% de Temporales</source_value><target_value>pct_temporales</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1008</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Medida redundante?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Temporales = 100 - indefinidos</send_true_to>
+    <send_false_to>Sexo a código</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>medida</leftvalue><function>=</function><rightvalue/><value><name>constant</name><type>String</type><text>pct_temporales</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Temporales = 100 - indefinidos</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>400</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sexo a código</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>sexo</field_to_use>
+    <target_field>sexo_codigo</target_field>
+    <non_match_default/>
+    <fields><field><source_value>Ambos sexos</source_value><target_value>T</target_value></field><field><source_value>Mujeres</source_value><target_value>M</target_value></field><field><source_value>Hombres</source_value><target_value>H</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1360</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Años desde el egreso</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>anios</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*(\d+)\s+años?\s*$</replace_string>
+        <replace_by_string>$1</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1536</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Convertir tipos</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <select_unspecified>Y</select_unspecified>
+      <meta><name>valor</name><rename>valor</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>,</decimal_symbol><grouping_symbol>.</grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>anios</name><rename>anios</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1712</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos de staging</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>universidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anios</name><rename>momento</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>sexo_codigo</name><rename>sexo</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>periodo</name><rename>promocion</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>medida</name><rename>indicador</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>valor</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1888</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sin filas duplicadas</name>
+    <type>UniqueRowsByHashSet</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <store_values>Y</store_values>
+    <reject_duplicate_row>Y</reject_duplicate_row>
+    <error_description>Fila duplicada</error_description>
+    <fields><field><name>universidad</name></field><field><name>ambito</name></field><field><name>momento</name></field><field><name>sexo</name></field><field><name>promocion</name></field><field><name>indicador</name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2064</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>stg_univbase_universidad</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <schema/>
+    <table>stg_univbase_universidad</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field/>
+    <fields><field><column_name>fichero</column_name><stream_name>fichero</stream_name></field><field><column_name>universidad</column_name><stream_name>universidad</stream_name></field><field><column_name>ambito</column_name><stream_name>ambito</stream_name></field><field><column_name>momento</column_name><stream_name>momento</stream_name></field><field><column_name>sexo</column_name><stream_name>sexo</stream_name></field><field><column_name>promocion</column_name><stream_name>promocion</stream_name></field><field><column_name>indicador</column_name><stream_name>indicador</stream_name></field><field><column_name>valor</column_name><stream_name>valor</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2240</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1712</xloc><yloc>400</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/univbase_universidad_conversion</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1712</xloc><yloc>496</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila duplicada: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2064</xloc><yloc>400</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila duplicada</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/univbase_universidad_duplicados</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2064</xloc><yloc>496</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Convertir tipos</source_step>
+      <target_step>Rechazos de conversión: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+    <error>
+      <source_step>Sin filas duplicadas</source_step>
+      <target_step>Fila duplicada: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+  </step_error_handling>
+</transformation>

@@ -1,0 +1,29 @@
+codigo_ambito_qedu;ambito_univbase;campo_isced_codigo;campo_isced_nombre;base_media_qedu;base_media_univbase;tasa_qedu;tasa_media_univbase;comprobacion
+143;Formación de docentes de enseñanza infantil;01;Educación;28581.91;28581.91;76.38;76.38;base y tasa media coinciden
+144;Formación de docentes de enseñanza primaria;01;Educación;32776.02;32776.02;79.34;79.34;base y tasa media coinciden
+149;Otra Formación de personal docente y ciencias de la educación;01;Educación;26847.24;26847.24;81.31;81.31;base y tasa media coinciden
+213;Técnicas audiovisuales y medios de comunicación;02;Artes y humanidades;26326.22;26326.22;70.58;70.58;base y tasa media coinciden
+219;Artes;02;Artes y humanidades;26282.11;26282.11;63.19;63.19;base y tasa media coinciden
+228;Lenguas;02;Artes y humanidades;30058.84;30058.84;66.88;66.88;base y tasa media coinciden
+229;Humanidades;02;Artes y humanidades;28879.43;28879.43;62.10;62.10;base y tasa media coinciden
+311;Psicología;03;Ciencias sociales, periodismo y documentación;29099.89;29099.89;74.39;74.39;base y tasa media coinciden
+314;Economía;03;Ciencias sociales, periodismo y documentación;31609.51;31609.51;77.22;77.22;base y tasa media coinciden
+319;Otras Ciencias sociales y del comportamiento;03;Ciencias sociales, periodismo y documentación;30203.91;30203.91;65.86;65.86;base y tasa media coinciden
+320;Periodismo e información;03;Ciencias sociales, periodismo y documentación;26940.63;26940.63;76.94;76.94;base y tasa media coinciden
+345;Administración y gestión de empresas;04;Negocios, administración y derecho;31622.35;31622.35;78.09;78.09;base y tasa media coinciden
+349;Otra Educación comercial y empresarial;04;Negocios, administración y derecho;27983.72;27983.72;78.00;78.00;base y tasa media coinciden
+380;Derecho;04;Negocios, administración y derecho;32746.37;32746.37;64.97;64.97;base y tasa media coinciden
+420;Ciencias de la vida;05;Ciencias;27543.40;27543.40;73.94;73.94;base y tasa media coinciden
+440;Ciencias Físicas, químicas, geológicas;05;Ciencias;29109.04;29109.04;77.65;77.65;base y tasa media coinciden
+460;Matemáticas y Estadística;05;Ciencias;36094.92;36094.92;85.02;85.02;base y tasa media coinciden
+480;Informática;06;Informática;37533.67;37533.67;87.95;87.95;base y tasa media coinciden
+509;Ingenierías;07;Ingeniería, industria y construcción;35609.02;35609.02;84.14;84.14;base y tasa media coinciden
+580;Arquitectura y construcción;07;Ingeniería, industria y construcción;32532.17;32532.17;80.06;80.06;base y tasa media coinciden
+620;Agricultura, ganadería y pesca;08;Agricultura, ganadería, silvicultura, pesca, y veterinaria;30702.87;30702.87;87.23;87.23;base y tasa media coinciden
+721;Medicina;09;Salud y servicios sociales;44153.38;44153.38;93.85;93.85;base y tasa media coinciden
+723;Enfermería y atención a enfermos;09;Salud y servicios sociales;36914.38;36914.38;84.21;84.21;base y tasa media coinciden
+729;Otras ciencias de la Salud;09;Salud y servicios sociales;30118.33;30118.33;71.61;71.61;base y tasa media coinciden
+760;Trabajo social y orientación;09;Salud y servicios sociales;27134.21;27134.21;80.03;80.03;base y tasa media coinciden
+809;Otros Servicios;10;Servicios;40826.83;40826.83;66.75;66.75;base y tasa media coinciden
+813;Deportes;10;Servicios;27892.02;27892.02;78.39;78.39;base y tasa media coinciden
+819;Turismo y Hostelería;10;Servicios;26142.60;26142.60;70.09;70.09;base y tasa media coinciden

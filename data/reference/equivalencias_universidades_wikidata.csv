@@ -1,0 +1,2 @@
+clave_origen;clave_destino;candidato_propuesto;similitud_jaro_winkler;decision;motivo
+MIGUEL HERNANDEZ DE ELCHE;MIGUEL HERNANDEZ;MIGUEL HERNANDEZ;0.928;misma universidad;Wikidata la llama Universidad Miguel Hernández, sin «de Elche»; es la misma entidad (Q24676, web umh.es)

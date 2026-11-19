@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>ETL_INI_caracteristicas_titulaciones</name>
+    <description>Ingeniería de características sobre las titulaciones limpias de QEDU: texto, splitting, binning, one-hot y normalización Min-Max y Z-score; y tabla puente titulación-ámbito.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+      <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+      <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+      <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Procesamiento de texto: una expresión regular detecta los dobles grados (PCEO) y otra quita &quot;Grado en&quot; para el nombre corto.
+Splitting: el curso de oferta 2025-2026 se separa en año de inicio y de fin.
+Binning: la tasa de empleo, el sueldo y la nota de corte se agrupan en tramos (Number range).
+One-hot: la universidad pasa a tres columnas 0/1 (es_ua, es_umh, es_uv).</note>
+      <xloc>64</xloc><yloc>32</yloc><width>760</width><heigth>72</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>Normalización: Min-Max = (x - mín) / (máx - mín), entre 0 y 1; Z-score = (x - media) / desviación.
+Índice de empleo = media del Min-Max de la tasa de empleo y del sueldo: ordena las titulaciones de 0 a 1.</note>
+      <xloc>1344</xloc><yloc>400</yloc><width>640</width><heigth>48</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>Tabla puente: un doble grado con dos ámbitos (380,319) se separa en dos filas y cada una pesa 1/2.
+Si las dos carreras tienen el mismo ámbito (440,440) queda una sola fila, que pesa 1.
+La tabla de referencia traduce cada código de QEDU al ámbito y al campo ISCED-F de UNIVbase.</note>
+      <xloc>64</xloc><yloc>400</yloc><width>640</width><heigth>48</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Leer oferta limpia</from><to>Tipos numéricos</to><enabled>Y</enabled></hop>
+    <hop><from>Tipos numéricos</from><to>¿Doble grado? (texto)</to><enabled>Y</enabled></hop>
+    <hop><from>¿Doble grado? (texto)</from><to>Nombre corto (texto)</to><enabled>Y</enabled></hop>
+    <hop><from>Nombre corto (texto)</from><to>Separar curso de oferta (splitting)</to><enabled>Y</enabled></hop>
+    <hop><from>Separar curso de oferta (splitting)</from><to>Tramo de empleo (binning)</to><enabled>Y</enabled></hop>
+    <hop><from>Tramo de empleo (binning)</from><to>Tramo de sueldo (binning)</to><enabled>Y</enabled></hop>
+    <hop><from>Tramo de sueldo (binning)</from><to>Tramo de nota de corte (binning)</to><enabled>Y</enabled></hop>
+    <hop><from>Tramo de nota de corte (binning)</from><to>One-hot: UA</to><enabled>Y</enabled></hop>
+    <hop><from>One-hot: UA</from><to>One-hot: UMH</to><enabled>Y</enabled></hop>
+    <hop><from>One-hot: UMH</from><to>One-hot: UV</to><enabled>Y</enabled></hop>
+    <hop><from>One-hot: UV</from><to>Indicadores a número entero</to><enabled>Y</enabled></hop>
+    <hop><from>Indicadores a número entero</from><to>Mínimo, máximo, media y desviación</to><enabled>Y</enabled></hop>
+    <hop><from>Indicadores a número entero</from><to>Añadir las estadísticas a cada fila</to><enabled>Y</enabled></hop>
+    <hop><from>Mínimo, máximo, media y desviación</from><to>Añadir las estadísticas a cada fila</to><enabled>Y</enabled></hop>
+    <hop><from>Añadir las estadísticas a cada fila</from><to>Min-Max y Z-score</to><enabled>Y</enabled></hop>
+    <hop><from>Min-Max y Z-score</from><to>Campos del conjunto de datos</to><enabled>Y</enabled></hop>
+    <hop><from>Campos del conjunto de datos</from><to>ds_titulaciones</to><enabled>Y</enabled></hop>
+    <hop><from>Campos del conjunto de datos</from><to>ds_titulaciones.csv</to><enabled>Y</enabled></hop>
+    <hop><from>Ámbito repetido en el mismo doble grado: mensaje en una línea</from><to>Ámbito repetido en el mismo doble grado</to><enabled>Y</enabled></hop>
+    <hop><from>Leer titulaciones únicas</from><to>Un ámbito por fila (splitting)</to><enabled>Y</enabled></hop>
+    <hop><from>Un ámbito por fila (splitting)</from><to>Sin ámbitos repetidos</to><enabled>Y</enabled></hop>
+    <hop><from>Sin ámbitos repetidos</from><to>Ámbitos de cada titulación</to><enabled>Y</enabled></hop>
+    <hop><from>Sin ámbitos repetidos</from><to>Ámbito repetido en el mismo doble grado: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Ámbitos de cada titulación</from><to>Factor de peso</to><enabled>Y</enabled></hop>
+    <hop><from>Factor de peso</from><to>Ámbito de UNIVbase</to><enabled>Y</enabled></hop>
+    <hop><from>Ámbito de UNIVbase</from><to>Campos de la tabla puente</to><enabled>Y</enabled></hop>
+    <hop><from>Campos de la tabla puente</from><to>stg_qedu_titulacion_ambito</to><enabled>Y</enabled></hop>
+    <hop><from>Tabla de referencia de ámbitos</from><to>Ámbito de UNIVbase</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Leer oferta limpia</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT cod_titulacion, titulacion, universidad, cod_centro, curso_oferta, ambito, plazas, nota_corte,
+       precio_credito, tasa_afiliacion_media, base_media_cotizacion, pct_indefinidos
+FROM stg_qedu_oferta
+ORDER BY cod_titulacion, cod_centro</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tipos numéricos</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <select_unspecified>Y</select_unspecified>
+      <meta><name>nota_corte</name><rename>nota_corte</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>precio_credito</name><rename>precio_credito</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>tasa_afiliacion_media</name><rename>tasa_afiliacion_media</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>base_media_cotizacion</name><rename>base_media_cotizacion</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>pct_indefinidos</name><rename>pct_indefinidos</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>plazas</name><rename>plazas</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Doble grado? (texto)</name>
+    <type>RegexEval</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <script><![CDATA[^PCEO\b.*]]></script>
+    <matcher>titulacion</matcher>
+    <resultfieldname>es_doble_grado</resultfieldname>
+    <usevar>N</usevar><allowcapturegroups>N</allowcapturegroups><replacefields>N</replacefields>
+    <canoneq>N</canoneq><caseinsensitive>N</caseinsensitive><comment>N</comment><dotall>N</dotall>
+    <multiline>N</multiline><unicode>N</unicode><unix>N</unix>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Nombre corto (texto)</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>titulacion</in_stream_name>
+        <out_stream_name>nombre_corto</out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^PCEO\s+|Grado en\s+</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Separar curso de oferta (splitting)</name>
+    <type>FieldSplitter</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <splitfield>curso_oferta</splitfield>
+    <delimiter>-</delimiter>
+    <enclosure/>
+    <fields><field><name>anio_inicio_oferta</name><id/><idrem>N</idrem><type>Integer</type><format/><group/><decimal/><currency/>
+        <length>-1</length><precision>-1</precision><nullif/><ifnull/><trimtype>both</trimtype></field><field><name>anio_fin_oferta</name><id/><idrem>N</idrem><type>Integer</type><format/><group/><decimal/><currency/>
+        <length>-1</length><precision>-1</precision><nullif/><ifnull/><trimtype>both</trimtype></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tramo de empleo (binning)</name>
+    <type>NumberRange</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <inputField>tasa_afiliacion_media</inputField>
+    <outputField>tramo_empleo</outputField>
+    <fallBackValue>Sin dato</fallBackValue>
+    <rules><rule><lower_bound>-1.7976931348623157e+308</lower_bound>
+        <upper_bound>70.0</upper_bound><value>Bajo (&lt; 70 %)</value></rule><rule><lower_bound>70.0</lower_bound>
+        <upper_bound>85.0</upper_bound><value>Medio (70-85 %)</value></rule><rule><lower_bound>85.0</lower_bound>
+        <upper_bound>1.7976931348623157e+308</upper_bound><value>Alto (85 % o más)</value></rule></rules>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tramo de sueldo (binning)</name>
+    <type>NumberRange</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <inputField>base_media_cotizacion</inputField>
+    <outputField>tramo_sueldo</outputField>
+    <fallBackValue>Sin dato</fallBackValue>
+    <rules><rule><lower_bound>-1.7976931348623157e+308</lower_bound>
+        <upper_bound>24000.0</upper_bound><value>Menos de 24.000 €</value></rule><rule><lower_bound>24000.0</lower_bound>
+        <upper_bound>30000.0</upper_bound><value>24.000-30.000 €</value></rule><rule><lower_bound>30000.0</lower_bound>
+        <upper_bound>36000.0</upper_bound><value>30.000-36.000 €</value></rule><rule><lower_bound>36000.0</lower_bound>
+        <upper_bound>1.7976931348623157e+308</upper_bound><value>36.000 € o más</value></rule></rules>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tramo de nota de corte (binning)</name>
+    <type>NumberRange</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <inputField>nota_corte</inputField>
+    <outputField>tramo_nota</outputField>
+    <fallBackValue>Sin dato</fallBackValue>
+    <rules><rule><lower_bound>-1.7976931348623157e+308</lower_bound>
+        <upper_bound>7.0</upper_bound><value>5 a 7</value></rule><rule><lower_bound>7.0</lower_bound>
+        <upper_bound>9.0</upper_bound><value>7 a 9</value></rule><rule><lower_bound>9.0</lower_bound>
+        <upper_bound>11.0</upper_bound><value>9 a 11</value></rule><rule><lower_bound>11.0</lower_bound>
+        <upper_bound>1.7976931348623157e+308</upper_bound><value>11 a 14</value></rule></rules>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>One-hot: UA</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>universidad</field_to_use>
+    <target_field>es_ua</target_field>
+    <non_match_default>0</non_match_default>
+    <fields><field><source_value>Universidad de Alicante</source_value><target_value>1</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>One-hot: UMH</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>universidad</field_to_use>
+    <target_field>es_umh</target_field>
+    <non_match_default>0</non_match_default>
+    <fields><field><source_value>Universidad Miguel Hernández de Elche</source_value><target_value>1</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>One-hot: UV</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>universidad</field_to_use>
+    <target_field>es_uv</target_field>
+    <non_match_default>0</non_match_default>
+    <fields><field><source_value>Universitat de València (Estudi General)</source_value><target_value>1</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Indicadores a número entero</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <select_unspecified>Y</select_unspecified>
+      <meta><name>es_ua</name><rename>es_ua</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>es_umh</name><rename>es_umh</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>es_uv</name><rename>es_uv</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Mínimo, máximo, media y desviación</name>
+    <type>GroupBy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <all_rows>N</all_rows>
+    <ignore_aggregate>N</ignore_aggregate>
+    <field_ignore/>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>grp</prefix>
+    <add_linenr>N</add_linenr>
+    <linenr_fieldname/>
+    <give_back_row>N</give_back_row>
+    <group></group>
+    <fields><field><aggregate>tasa_min</aggregate><subject>tasa_afiliacion_media</subject><type>MIN</type><valuefield/></field><field><aggregate>tasa_max</aggregate><subject>tasa_afiliacion_media</subject><type>MAX</type><valuefield/></field><field><aggregate>tasa_media</aggregate><subject>tasa_afiliacion_media</subject><type>AVERAGE</type><valuefield/></field><field><aggregate>tasa_desv</aggregate><subject>tasa_afiliacion_media</subject><type>STD_DEV</type><valuefield/></field><field><aggregate>base_min</aggregate><subject>base_media_cotizacion</subject><type>MIN</type><valuefield/></field><field><aggregate>base_max</aggregate><subject>base_media_cotizacion</subject><type>MAX</type><valuefield/></field><field><aggregate>base_media</aggregate><subject>base_media_cotizacion</subject><type>AVERAGE</type><valuefield/></field><field><aggregate>base_desv</aggregate><subject>base_media_cotizacion</subject><type>STD_DEV</type><valuefield/></field><field><aggregate>nota_min</aggregate><subject>nota_corte</subject><type>MIN</type><valuefield/></field><field><aggregate>nota_max</aggregate><subject>nota_corte</subject><type>MAX</type><valuefield/></field><field><aggregate>nota_media</aggregate><subject>nota_corte</subject><type>AVERAGE</type><valuefield/></field><field><aggregate>nota_desv</aggregate><subject>nota_corte</subject><type>STD_DEV</type><valuefield/></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Añadir las estadísticas a cada fila</name>
+    <type>JoinRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <cache_size>500</cache_size>
+    <main>Indicadores a número entero</main>
+    <compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1984</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Min-Max y Z-score</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>rango_tasa</field_name><calc_type>SUBTRACT</calc_type><field_a>tasa_max</field_a><field_b>tasa_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dif_tasa</field_name><calc_type>SUBTRACT</calc_type><field_a>tasa_afiliacion_media</field_a><field_b>tasa_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>tasa_minmax</field_name><calc_type>DIVIDE</calc_type><field_a>dif_tasa</field_a><field_b>rango_tasa</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dz_tasa</field_name><calc_type>SUBTRACT</calc_type><field_a>tasa_afiliacion_media</field_a><field_b>tasa_media</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>tasa_z</field_name><calc_type>DIVIDE</calc_type><field_a>dz_tasa</field_a><field_b>tasa_desv</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>rango_base</field_name><calc_type>SUBTRACT</calc_type><field_a>base_max</field_a><field_b>base_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dif_base</field_name><calc_type>SUBTRACT</calc_type><field_a>base_media_cotizacion</field_a><field_b>base_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>base_minmax</field_name><calc_type>DIVIDE</calc_type><field_a>dif_base</field_a><field_b>rango_base</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dz_base</field_name><calc_type>SUBTRACT</calc_type><field_a>base_media_cotizacion</field_a><field_b>base_media</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>base_z</field_name><calc_type>DIVIDE</calc_type><field_a>dz_base</field_a><field_b>base_desv</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>rango_nota</field_name><calc_type>SUBTRACT</calc_type><field_a>nota_max</field_a><field_b>nota_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dif_nota</field_name><calc_type>SUBTRACT</calc_type><field_a>nota_corte</field_a><field_b>nota_min</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>nota_minmax</field_name><calc_type>DIVIDE</calc_type><field_a>dif_nota</field_a><field_b>rango_nota</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dz_nota</field_name><calc_type>SUBTRACT</calc_type><field_a>nota_corte</field_a><field_b>nota_media</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>nota_z</field_name><calc_type>DIVIDE</calc_type><field_a>dz_nota</field_a><field_b>nota_desv</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dos</field_name><calc_type>CONSTANT</calc_type><field_a>2</field_a><field_b></field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>suma_empleo_sueldo</field_name><calc_type>ADD</calc_type><field_a>tasa_minmax</field_a><field_b>base_minmax</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>indice_empleo</field_name><calc_type>DIVIDE</calc_type><field_a>suma_empleo_sueldo</field_a><field_b>dos</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>4</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2144</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos del conjunto de datos</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>cod_titulacion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>nombre_corto</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>titulacion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_doble_grado</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>universidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_ua</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_umh</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_uv</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>cod_centro</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anio_inicio_oferta</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>anio_fin_oferta</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>plazas</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>precio_credito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>nota_corte</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tramo_nota</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>nota_minmax</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>nota_z</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tasa_afiliacion_media</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tramo_empleo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tasa_minmax</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tasa_z</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>base_media_cotizacion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>tramo_sueldo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>base_minmax</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>base_z</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>pct_indefinidos</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>indice_empleo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2304</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>ds_titulaciones</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <schema/>
+    <table>ds_titulaciones</table>
+    <commit>5000</commit>
+    <truncate>Y</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field/>
+    <fields><field><column_name>cod_titulacion</column_name><stream_name>cod_titulacion</stream_name></field><field><column_name>nombre_corto</column_name><stream_name>nombre_corto</stream_name></field><field><column_name>titulacion</column_name><stream_name>titulacion</stream_name></field><field><column_name>es_doble_grado</column_name><stream_name>es_doble_grado</stream_name></field><field><column_name>universidad</column_name><stream_name>universidad</stream_name></field><field><column_name>es_ua</column_name><stream_name>es_ua</stream_name></field><field><column_name>es_umh</column_name><stream_name>es_umh</stream_name></field><field><column_name>es_uv</column_name><stream_name>es_uv</stream_name></field><field><column_name>cod_centro</column_name><stream_name>cod_centro</stream_name></field><field><column_name>anio_inicio_oferta</column_name><stream_name>anio_inicio_oferta</stream_name></field><field><column_name>anio_fin_oferta</column_name><stream_name>anio_fin_oferta</stream_name></field><field><column_name>ambito</column_name><stream_name>ambito</stream_name></field><field><column_name>plazas</column_name><stream_name>plazas</stream_name></field><field><column_name>precio_credito</column_name><stream_name>precio_credito</stream_name></field><field><column_name>nota_corte</column_name><stream_name>nota_corte</stream_name></field><field><column_name>tramo_nota</column_name><stream_name>tramo_nota</stream_name></field><field><column_name>nota_minmax</column_name><stream_name>nota_minmax</stream_name></field><field><column_name>nota_z</column_name><stream_name>nota_z</stream_name></field><field><column_name>tasa_afiliacion_media</column_name><stream_name>tasa_afiliacion_media</stream_name></field><field><column_name>tramo_empleo</column_name><stream_name>tramo_empleo</stream_name></field><field><column_name>tasa_minmax</column_name><stream_name>tasa_minmax</stream_name></field><field><column_name>tasa_z</column_name><stream_name>tasa_z</stream_name></field><field><column_name>base_media_cotizacion</column_name><stream_name>base_media_cotizacion</stream_name></field><field><column_name>tramo_sueldo</column_name><stream_name>tramo_sueldo</stream_name></field><field><column_name>base_minmax</column_name><stream_name>base_minmax</stream_name></field><field><column_name>base_z</column_name><stream_name>base_z</stream_name></field><field><column_name>pct_indefinidos</column_name><stream_name>pct_indefinidos</stream_name></field><field><column_name>indice_empleo</column_name><stream_name>indice_empleo</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2464</xloc><yloc>112</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>ds_titulaciones.csv</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/ds_titulaciones</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2464</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Leer titulaciones únicas</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT cod_titulacion, ambito
+FROM stg_qedu_titulacion
+ORDER BY cod_titulacion</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Un ámbito por fila (splitting)</name>
+    <type>SplitFieldToRows3</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <splitfield>ambito</splitfield>
+    <delimiter>,</delimiter>
+    <newfield>ambito_qedu</newfield>
+    <rownum>Y</rownum>
+    <rownum_field>orden_ambito</rownum_field>
+    <resetrownumber>Y</resetrownumber>
+    <delimiter_is_regex>N</delimiter_is_regex>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ámbitos de cada titulación</name>
+    <type>GroupBy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <all_rows>Y</all_rows>
+    <ignore_aggregate>N</ignore_aggregate>
+    <field_ignore/>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>grp</prefix>
+    <add_linenr>N</add_linenr>
+    <linenr_fieldname/>
+    <give_back_row>N</give_back_row>
+    <group><field><name>cod_titulacion</name></field></group>
+    <fields><field><aggregate>n_ambitos</aggregate><subject>ambito_qedu</subject><type>COUNT_ALL</type><valuefield/></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Factor de peso</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>uno</field_name><calc_type>CONSTANT</calc_type><field_a>1</field_a><field_b></field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>factor_peso</field_name><calc_type>DIVIDE</calc_type><field_a>uno</field_a><field_b>n_ambitos</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>3</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Tabla de referencia de ámbitos</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/reference</name>
+      <filemask>equivalencias_ambitos_qedu_univbase\.csv</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>codigo_ambito_qedu</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>ambito_univbase</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>campo_isced_codigo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>campo_isced_nombre</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>base_media_qedu</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>base_media_univbase</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>tasa_qedu</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>tasa_media_univbase</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>comprobacion</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>640</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ámbito de UNIVbase</name>
+    <type>StreamLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <from>Tabla de referencia de ámbitos</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>N</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup><key><name>ambito_qedu</name><field>codigo_ambito_qedu</field></key><value><name>ambito_univbase</name><rename>ambito_univbase</rename><default/><type>String</type></value><value><name>campo_isced_codigo</name><rename>campo_isced_codigo</rename><default/><type>String</type></value><value><name>campo_isced_nombre</name><rename>campo_isced_nombre</rename><default/><type>String</type></value></lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos de la tabla puente</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>cod_titulacion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito_qedu</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>orden_ambito</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>ambito_univbase</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>campo_isced_codigo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>campo_isced_nombre</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>n_ambitos</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>factor_peso</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>stg_qedu_titulacion_ambito</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <schema/>
+    <table>stg_qedu_titulacion_ambito</table>
+    <commit>5000</commit>
+    <truncate>Y</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field/>
+    <fields><field><column_name>cod_titulacion</column_name><stream_name>cod_titulacion</stream_name></field><field><column_name>ambito_qedu</column_name><stream_name>ambito_qedu</stream_name></field><field><column_name>orden_ambito</column_name><stream_name>orden_ambito</stream_name></field><field><column_name>ambito_univbase</column_name><stream_name>ambito_univbase</stream_name></field><field><column_name>campo_isced_codigo</column_name><stream_name>campo_isced_codigo</stream_name></field><field><column_name>campo_isced_nombre</column_name><stream_name>campo_isced_nombre</stream_name></field><field><column_name>n_ambitos</column_name><stream_name>n_ambitos</stream_name></field><field><column_name>factor_peso</column_name><stream_name>factor_peso</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sin ámbitos repetidos</name>
+    <type>UniqueRowsByHashSet</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <store_values>Y</store_values>
+    <reject_duplicate_row>Y</reject_duplicate_row>
+    <error_description>Fila duplicada</error_description>
+    <fields><field><name>cod_titulacion</name></field><field><name>ambito_qedu</name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>304</xloc><yloc>640</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ámbito repetido en el mismo doble grado: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>464</xloc><yloc>736</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ámbito repetido en el mismo doble grado</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/qedu_ambito_repetido</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>464</xloc><yloc>832</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Sin ámbitos repetidos</source_step>
+      <target_step>Ámbito repetido en el mismo doble grado: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+  </step_error_handling>
+</transformation>

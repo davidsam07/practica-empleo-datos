@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>ETL_INI_limpieza_fp_comunidad</name>
+    <description>Limpieza de la tasa de afiliación media de FP por familia profesional y comunidad autónoma (EDUCAbase).</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+      <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+      <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+      <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Comunidad: &quot;Madrid, Comunidad de&quot; -&gt; &quot;Comunidad de Madrid&quot; con una expresión regular, el nombre de dim_territorio.
+La fila TOTAL es España, que ya está en la tabla por familia; &quot;..&quot; es secreto estadístico y no se carga.</note>
+      <xloc>544</xloc><yloc>32</yloc><width>640</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Afiliación por familia y comunidad (afil_2_10 y afil_3_10)</from><to>¿Total de España?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Total de España?</from><to>Total de España (ya está en la tabla por familia)</to><enabled>Y</enabled></hop>
+    <hop><from>¿Total de España?</from><to>¿Valor publicado?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Valor publicado?</from><to>Valor no publicado (secreto estadístico)</to><enabled>Y</enabled></hop>
+    <hop><from>¿Valor publicado?</from><to>Nivel educativo del fichero</to><enabled>Y</enabled></hop>
+    <hop><from>Nivel educativo del fichero</from><to>¿Promoción provisional? (p)</to><enabled>Y</enabled></hop>
+    <hop><from>¿Promoción provisional? (p)</from><to>Quitar marcas y normalizar la comunidad</to><enabled>Y</enabled></hop>
+    <hop><from>Quitar marcas y normalizar la comunidad</from><to>Periodo a años desde el egreso</to><enabled>Y</enabled></hop>
+    <hop><from>Periodo a años desde el egreso</from><to>Convertir tipos</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir tipos</from><to>Campos de staging</to><enabled>Y</enabled></hop>
+    <hop><from>Campos de staging</from><to>Sin filas duplicadas</to><enabled>Y</enabled></hop>
+    <hop><from>Sin filas duplicadas</from><to>Validar reglas del dominio</to><enabled>Y</enabled></hop>
+    <hop><from>Validar reglas del dominio</from><to>stg_fp_comunidad</to><enabled>Y</enabled></hop>
+    <hop><from>Rechazos de conversión: mensaje en una línea</from><to>Rechazos de conversión</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir tipos</from><to>Rechazos de conversión: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Fila duplicada: mensaje en una línea</from><to>Fila duplicada</to><enabled>Y</enabled></hop>
+    <hop><from>Sin filas duplicadas</from><to>Fila duplicada: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Fila que no cumple las reglas: mensaje en una línea</from><to>Fila que no cumple las reglas</to><enabled>Y</enabled></hop>
+    <hop><from>Validar reglas del dominio</from><to>Fila que no cumple las reglas: mensaje en una línea</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Afiliación por familia y comunidad (afil_2_10 y afil_3_10)</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/raw/fp/afil</name>
+      <filemask>afil_[23]_10\.csv</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>cohorte</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>familia</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>comunidad</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>periodo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>valor</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Total de España (ya está en la tabla por familia)</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>304</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Total de España?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Total de España (ya está en la tabla por familia)</send_true_to>
+    <send_false_to>¿Valor publicado?</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>comunidad</leftvalue><function>=</function><rightvalue/><value><name>constant</name><type>String</type><text>TOTAL</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Valor no publicado (secreto estadístico)</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>304</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Valor publicado?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Nivel educativo del fichero</send_true_to>
+    <send_false_to>Valor no publicado (secreto estadístico)</send_false_to>
+    <compare><condition><negated>Y</negated><leftvalue>valor</leftvalue><function>REGEXP</function><rightvalue/><value><name>constant</name><type>String</type><text>\s*(\.{1,2}|-)?\s*</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Nivel educativo del fichero</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>fichero</in_stream_name>
+        <out_stream_name>nivel</out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>.*_([23])_\d+\.csv$</replace_string>
+        <replace_by_string>$1</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Promoción provisional? (p)</name>
+    <type>RegexEval</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <script><![CDATA[.*\(p\).*]]></script>
+    <matcher>cohorte</matcher>
+    <resultfieldname>es_provisional</resultfieldname>
+    <usevar>N</usevar><allowcapturegroups>N</allowcapturegroups><replacefields>N</replacefields>
+    <canoneq>N</canoneq><caseinsensitive>N</caseinsensitive><comment>N</comment><dotall>N</dotall>
+    <multiline>N</multiline><unicode>N</unicode><unix>N</unix>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Quitar marcas y normalizar la comunidad</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>cohorte</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*\(p\)\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>familia</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*\(\d+\)\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>familia</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^TOTAL$</replace_string>
+        <replace_by_string>Todas las familias</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^(.+?)\s*\((.+)\)$</replace_string>
+        <replace_by_string>$2 $1</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^(.+?),\s*(.+)$</replace_string>
+        <replace_by_string>$2 $1</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^Estado$</replace_string>
+        <replace_by_string>Universidades de ámbito estatal</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^Comunidad Valenciana$</replace_string>
+        <replace_by_string>Comunitat Valenciana</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^Islas Baleares$</replace_string>
+        <replace_by_string>Illes Balears</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^Navarra$</replace_string>
+        <replace_by_string>Comunidad Foral de Navarra</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>comunidad</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^Asturias$</replace_string>
+        <replace_by_string>Principado de Asturias</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Periodo a años desde el egreso</name>
+    <type>ValueMapper</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <field_to_use>periodo</field_to_use>
+    <target_field>momento</target_field>
+    <non_match_default></non_match_default>
+    <fields><field><source_value>Previo a la graduación</source_value><target_value>0</target_value></field><field><source_value>Primer año</source_value><target_value>1</target_value></field><field><source_value>Segundo año</source_value><target_value>2</target_value></field><field><source_value>Tercer año</source_value><target_value>3</target_value></field><field><source_value>Cuarto año</source_value><target_value>4</target_value></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Convertir tipos</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <select_unspecified>Y</select_unspecified>
+      <meta><name>valor</name><rename>valor</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>,</decimal_symbol><grouping_symbol>.</grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>nivel</name><rename>nivel</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>momento</name><rename>momento</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos de staging</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>nivel</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>cohorte</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_provisional</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>momento</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>familia</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>comunidad</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>valor</name><rename>tasa_afiliacion_media</rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sin filas duplicadas</name>
+    <type>UniqueRowsByHashSet</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <store_values>Y</store_values>
+    <reject_duplicate_row>Y</reject_duplicate_row>
+    <error_description>Fila duplicada</error_description>
+    <fields><field><name>nivel</name></field><field><name>cohorte</name></field><field><name>momento</name></field><field><name>familia</name></field><field><name>comunidad</name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Validar reglas del dominio</name>
+    <type>Validator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <validate_all>Y</validate_all>
+    <concat_errors>Y</concat_errors>
+    <concat_separator>|</concat_separator>
+    <validator_field><name>nivel</name><validation_name>Nivel educativo 2 (medio) o 3 (superior)</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Integer</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>3</max_value><min_value>2</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>NIVEL</error_code><error_description>Nivel educativo 2 (medio) o 3 (superior)</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>cohorte</name><validation_name>Promoción con formato AAAA-AAAA</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>String</data_type><data_type_verified>N</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value></min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression>^\d{4}-\d{4}$</regular_expression><regular_expression_not_allowed/>
+      <error_code>COHORTE</error_code><error_description>Promoción con formato AAAA-AAAA</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>momento</name><validation_name>Años desde el egreso entre 0 y 4</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Integer</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>4</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>MOMENTO</error_code><error_description>Años desde el egreso entre 0 y 4</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>tasa_afiliacion_media</name><validation_name>Porcentaje entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>TASA_AFILIACION_MEDIA</error_code><error_description>Porcentaje entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>comunidad</name><validation_name>Comunidad con nombre</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>String</data_type><data_type_verified>N</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value></min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression>^\S.*</regular_expression><regular_expression_not_allowed/>
+      <error_code>COMUNIDAD</error_code><error_description>Comunidad con nombre</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>stg_fp_comunidad</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <schema/>
+    <table>stg_fp_comunidad</table>
+    <commit>5000</commit>
+    <truncate>Y</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field/>
+    <fields><field><column_name>fichero</column_name><stream_name>fichero</stream_name></field><field><column_name>nivel</column_name><stream_name>nivel</stream_name></field><field><column_name>cohorte</column_name><stream_name>cohorte</stream_name></field><field><column_name>es_provisional</column_name><stream_name>es_provisional</stream_name></field><field><column_name>momento</column_name><stream_name>momento</stream_name></field><field><column_name>familia</column_name><stream_name>familia</stream_name></field><field><column_name>comunidad</column_name><stream_name>comunidad</stream_name></field><field><column_name>tasa_afiliacion_media</column_name><stream_name>tasa_afiliacion_media</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/fp_comunidad_conversion</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>432</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila duplicada: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila duplicada</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/fp_comunidad_duplicados</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>432</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila que no cumple las reglas: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila que no cumple las reglas</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/fp_comunidad_no_valida</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>432</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Convertir tipos</source_step>
+      <target_step>Rechazos de conversión: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+    <error>
+      <source_step>Sin filas duplicadas</source_step>
+      <target_step>Fila duplicada: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+    <error>
+      <source_step>Validar reglas del dominio</source_step>
+      <target_step>Fila que no cumple las reglas: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+  </step_error_handling>
+</transformation>

@@ -1,0 +1,41 @@
+ambito_univbase;nivel_jerarquia;nombre;campo_isced_codigo;campo_isced_nombre;codigo_ambito_qedu
+Todos los ámbitos;Todos;Todos los ámbitos;;;
+01 - Educación;Campo ISCED-F;Educación;01;Educación;
+Formación de docentes de enseñanza infantil;Ámbito;Formación de docentes de enseñanza infantil;01;Educación;143
+Formación de docentes de enseñanza primaria;Ámbito;Formación de docentes de enseñanza primaria;01;Educación;144
+Otra Formación de personal docente y ciencias de la educación;Ámbito;Otra Formación de personal docente y ciencias de la educación;01;Educación;149
+02 - Artes y humanidades;Campo ISCED-F;Artes y humanidades;02;Artes y humanidades;
+Técnicas audiovisuales y medios de comunicación;Ámbito;Técnicas audiovisuales y medios de comunicación;02;Artes y humanidades;213
+Artes;Ámbito;Artes;02;Artes y humanidades;219
+Lenguas;Ámbito;Lenguas;02;Artes y humanidades;228
+Humanidades;Ámbito;Humanidades;02;Artes y humanidades;229
+03 - Ciencias sociales, periodismo y documentación;Campo ISCED-F;Ciencias sociales, periodismo y documentación;03;Ciencias sociales, periodismo y documentación;
+Psicología;Ámbito;Psicología;03;Ciencias sociales, periodismo y documentación;311
+Economía;Ámbito;Economía;03;Ciencias sociales, periodismo y documentación;314
+Otras Ciencias sociales y del comportamiento;Ámbito;Otras Ciencias sociales y del comportamiento;03;Ciencias sociales, periodismo y documentación;319
+Periodismo e información;Ámbito;Periodismo e información;03;Ciencias sociales, periodismo y documentación;320
+04 - Negocios, administración y derecho;Campo ISCED-F;Negocios, administración y derecho;04;Negocios, administración y derecho;
+Administración y gestión de empresas;Ámbito;Administración y gestión de empresas;04;Negocios, administración y derecho;345
+Otra Educación comercial y empresarial;Ámbito;Otra Educación comercial y empresarial;04;Negocios, administración y derecho;349
+Derecho;Ámbito;Derecho;04;Negocios, administración y derecho;380
+05 - Ciencias;Campo ISCED-F;Ciencias;05;Ciencias;
+Ciencias de la vida;Ámbito;Ciencias de la vida;05;Ciencias;420
+Ciencias Físicas, químicas, geológicas;Ámbito;Ciencias Físicas, químicas, geológicas;05;Ciencias;440
+Matemáticas y Estadística;Ámbito;Matemáticas y Estadística;05;Ciencias;460
+06 - Informática;Campo ISCED-F;Informática;06;Informática;
+Informática;Ámbito;Informática;06;Informática;480
+07 - Ingeniería, industria y construcción;Campo ISCED-F;Ingeniería, industria y construcción;07;Ingeniería, industria y construcción;
+Ingenierías;Ámbito;Ingenierías;07;Ingeniería, industria y construcción;509
+Arquitectura y construcción;Ámbito;Arquitectura y construcción;07;Ingeniería, industria y construcción;580
+08 - Agricultura, ganadería, silvicultura, pesca, y veterinaria;Campo ISCED-F;Agricultura, ganadería, silvicultura, pesca, y veterinaria;08;Agricultura, ganadería, silvicultura, pesca, y veterinaria;
+Agricultura, ganadería y pesca;Ámbito;Agricultura, ganadería y pesca;08;Agricultura, ganadería, silvicultura, pesca, y veterinaria;620
+Veterinaria;Ámbito;Veterinaria;08;Agricultura, ganadería, silvicultura, pesca, y veterinaria;
+09 - Salud y servicios sociales;Campo ISCED-F;Salud y servicios sociales;09;Salud y servicios sociales;
+Medicina;Ámbito;Medicina;09;Salud y servicios sociales;721
+Enfermería y atención a enfermos;Ámbito;Enfermería y atención a enfermos;09;Salud y servicios sociales;723
+Otras ciencias de la Salud;Ámbito;Otras ciencias de la Salud;09;Salud y servicios sociales;729
+Trabajo social y orientación;Ámbito;Trabajo social y orientación;09;Salud y servicios sociales;760
+10 - Servicios;Campo ISCED-F;Servicios;10;Servicios;
+Deportes;Ámbito;Deportes;10;Servicios;813
+Turismo y Hostelería;Ámbito;Turismo y Hostelería;10;Servicios;819
+Otros Servicios;Ámbito;Otros Servicios;10;Servicios;809

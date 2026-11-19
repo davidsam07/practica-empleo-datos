@@ -12,3 +12,9 @@ data/processed/rechazos/
 
 # Chuleta personal para explicar las fuentes en clase (no forma parte de la entrega)
 docs/Origen_de_los_datos.docx
+
+# Propuestas del fuzzy match para revisar a mano: se regeneran al ejecutar el ETL
+data/processed/revision/
+
+# Vocabulario oficial de schema.org que descarga rdf/validar_rdf.py para comprobar los términos
+rdf/vocabulario/

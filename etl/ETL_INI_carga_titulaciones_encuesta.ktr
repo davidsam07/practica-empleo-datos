@@ -1,0 +1,904 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>ETL_INI_carga_titulaciones_encuesta</name>
+    <description>Carga de la tabla puente titulación-ámbito, la oferta de titulaciones de QEDU y la encuesta de inserción de la UA.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+      <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+      <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+      <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+      <parameter><name>QEDU_PROMOCION_EMPLEO</name><default_value>2019-2020</default_value><description>Promoción a la que se refieren los datos de empleo de QEDU</description></parameter>
+      <parameter><name>QEDU_MOMENTO_EMPLEO</name><default_value>4</default_value><description>Años desde el egreso de los datos de empleo de QEDU</description></parameter>
+      <parameter><name>QEDU_FECHA_EXTRACCION</name><default_value>2026-10-16</default_value><description>Día en que se descargó QEDU (AAAA-MM-DD)</description></parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y su identificador acompaña a cada hecho (id_ejecucion).
+El job la cierra al final con el número de filas leídas y cargadas.</note>
+      <xloc>64</xloc><yloc>24</yloc><width>560</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>Variables y parámetros: la promoción y el momento de los datos de empleo de QEDU y la fecha de descarga son parámetros
+(QEDU_PROMOCION_EMPLEO, QEDU_MOMENTO_EMPLEO, QEDU_FECHA_EXTRACCION); el job los fija con Set variables y el paso Get variables los lee.
+La nota de corte definitiva es la del curso anterior al de la oferta: se calcula partiendo el curso (splitting) y restando 1.</note>
+      <xloc>704</xloc><yloc>0</yloc><width>780</width><heigth>56</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>almacen_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>almacen_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Datos de la ejecución</from><to>Abrir ejecución (ctl_etl_ejecucion)</to><enabled>Y</enabled></hop>
+    <hop><from>Abrir ejecución (ctl_etl_ejecucion)</from><to>Identificador de la ejecución</to><enabled>Y</enabled></hop>
+    <hop><from>Ámbitos de cada titulación (staging)</from><to>Niveles de la jerarquía (puente)</to><enabled>Y</enabled></hop>
+    <hop><from>Niveles de la jerarquía (puente)</from><to>dim_estudio: titulación (puente)</to><enabled>Y</enabled></hop>
+    <hop><from>dim_estudio: titulación (puente)</from><to>dim_estudio: ámbito (puente)</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (puente)</from><to>¿Falta alguna clave? (puente): fichero</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (puente)</from><to>puente_titulacion_ambito</to><enabled>Y</enabled></hop>
+    <hop><from>dim_estudio: ámbito (puente)</from><to>¿Falta alguna clave? (puente)</to><enabled>Y</enabled></hop>
+    <hop><from>Oferta de titulaciones (staging)</from><to>Parámetros de QEDU (variables)</to><enabled>Y</enabled></hop>
+    <hop><from>Parámetros de QEDU (variables)</from><to>Nivel de la jerarquía (titulación)</to><enabled>Y</enabled></hop>
+    <hop><from>Nivel de la jerarquía (titulación)</from><to>dim_estudio: titulación</to><enabled>Y</enabled></hop>
+    <hop><from>dim_estudio: titulación</from><to>dim_universidad (titulación)</to><enabled>Y</enabled></hop>
+    <hop><from>dim_universidad (titulación)</from><to>dim_curso: curso de oferta</to><enabled>Y</enabled></hop>
+    <hop><from>dim_curso: curso de oferta</from><to>dim_curso: promoción del empleo</to><enabled>Y</enabled></hop>
+    <hop><from>dim_curso: promoción del empleo</from><to>Año de inicio de la oferta (splitting)</to><enabled>Y</enabled></hop>
+    <hop><from>Año de inicio de la oferta (splitting)</from><to>Curso de la nota definitiva = anterior</to><enabled>Y</enabled></hop>
+    <hop><from>Curso de la nota definitiva = anterior</from><to>dim_curso: curso de la nota de corte</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (titulación)</from><to>¿Falta alguna clave? (titulación): fichero</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (titulación)</from><to>Añadir id_ejecucion (titulación)</to><enabled>Y</enabled></hop>
+    <hop><from>dim_curso: curso de la nota de corte</from><to>¿Falta alguna clave? (titulación)</to><enabled>Y</enabled></hop>
+    <hop><from>Identificador de la ejecución</from><to>Añadir id_ejecucion (titulación)</to><enabled>Y</enabled></hop>
+    <hop><from>Añadir id_ejecucion (titulación)</from><to>hecho_titulacion</to><enabled>Y</enabled></hop>
+    <hop><from>Encuesta de la UA (staging)</from><to>Nivel de la jerarquía y universidad (encuesta)</to><enabled>Y</enabled></hop>
+    <hop><from>Nivel de la jerarquía y universidad (encuesta)</from><to>dim_estudio: titulación (encuesta)</to><enabled>Y</enabled></hop>
+    <hop><from>dim_estudio: titulación (encuesta)</from><to>dim_universidad: UA</to><enabled>Y</enabled></hop>
+    <hop><from>dim_universidad: UA</from><to>dim_curso: primera promoción</to><enabled>Y</enabled></hop>
+    <hop><from>dim_curso: primera promoción</from><to>dim_curso: última promoción</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (encuesta)</from><to>¿Falta alguna clave? (encuesta): fichero</to><enabled>Y</enabled></hop>
+    <hop><from>¿Falta alguna clave? (encuesta)</from><to>Añadir id_ejecucion (encuesta)</to><enabled>Y</enabled></hop>
+    <hop><from>dim_curso: última promoción</from><to>¿Falta alguna clave? (encuesta)</to><enabled>Y</enabled></hop>
+    <hop><from>Identificador de la ejecución</from><to>Añadir id_ejecucion (encuesta)</to><enabled>Y</enabled></hop>
+    <hop><from>Añadir id_ejecucion (encuesta)</from><to>hecho_encuesta_ua</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Datos de la ejecución</name>
+    <type>RowGenerator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>proceso</name><type>String</type><format/><currency/><decimal/><group/><nullif>ETL_INI_carga_titulaciones_encuesta</nullif><length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>fuente</name><type>String</type><format/><currency/><decimal/><group/><nullif>Varias</nullif><length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>estado</name><type>String</type><format/><currency/><decimal/><group/><nullif>en curso</nullif><length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <limit>1</limit>
+    <never_ending>N</never_ending>
+    <interval_in_ms>5000</interval_in_ms>
+    <row_time_field>now</row_time_field>
+    <last_time_field>FiveSecondsAgo</last_time_field>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>96</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Abrir ejecución (ctl_etl_ejecucion)</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <schema/>
+    <table>ctl_etl_ejecucion</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>N</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>Y</return_keys><return_field>id_ejecucion</return_field>
+    <fields><field><column_name>proceso</column_name><stream_name>proceso</stream_name></field><field><column_name>fuente</column_name><stream_name>fuente</stream_name></field><field><column_name>estado</column_name><stream_name>estado</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>240</xloc><yloc>96</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Identificador de la ejecución</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>id_ejecucion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>416</xloc><yloc>96</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ámbitos de cada titulación (staging)</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT cod_titulacion, ambito_univbase, factor_peso
+FROM stg_qedu_titulacion_ambito</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Niveles de la jerarquía (puente)</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>nivel_educativo</name><type>String</type><format/><currency/><decimal/><group/><nullif>Grado universitario</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>jerarquia_titulacion</name><type>String</type><format/><currency/><decimal/><group/><nullif>Titulación</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>jerarquia_ambito</name><type>String</type><format/><currency/><decimal/><group/><nullif>Ámbito</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_estudio: titulación (puente)</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_estudio</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>nivel_educativo</name><field>nivel_educativo</field><condition>=</condition><name2/></key><key><name>jerarquia_titulacion</name><field>nivel_jerarquia</field><condition>=</condition><name2/></key><key><name>cod_titulacion</name><field>clave_origen</field><condition>=</condition><name2/></key><value><name>id_estudio</name><rename>id_titulacion</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_estudio: ámbito (puente)</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_estudio</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>nivel_educativo</name><field>nivel_educativo</field><condition>=</condition><name2/></key><key><name>jerarquia_ambito</name><field>nivel_jerarquia</field><condition>=</condition><name2/></key><key><name>ambito_univbase</name><field>clave_origen</field><condition>=</condition><name2/></key><value><name>id_estudio</name><rename>id_ambito</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>puente_titulacion_ambito</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <schema/>
+    <table>puente_titulacion_ambito</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field></return_field>
+    <fields><field><column_name>id_titulacion</column_name><stream_name>id_titulacion</stream_name></field><field><column_name>id_ambito</column_name><stream_name>id_ambito</stream_name></field><field><column_name>factor_peso</column_name><stream_name>factor_peso</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (puente): fichero</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/puente_titulacion_ambito_sin_clave</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>384</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (puente)</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>¿Falta alguna clave? (puente): fichero</send_true_to>
+    <send_false_to>puente_titulacion_ambito</send_false_to>
+    <compare><condition><negated>N</negated><conditions><condition><negated>N</negated><leftvalue>id_titulacion</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_ambito</leftvalue><function>IS NULL</function><rightvalue/></condition></conditions></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>256</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Oferta de titulaciones (staging)</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT * FROM stg_qedu_oferta</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Parámetros de QEDU (variables)</name>
+    <type>GetVariable</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>promocion_empleo</name><variable>${QEDU_PROMOCION_EMPLEO}</variable><type>String</type><format></format><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>both</trim_type></field><field><name>momento_empleo</name><variable>${QEDU_MOMENTO_EMPLEO}</variable><type>Integer</type><format>#</format><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>both</trim_type></field><field><name>fecha_extraccion</name><variable>${QEDU_FECHA_EXTRACCION}</variable><type>Date</type><format>yyyy-MM-dd</format><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>both</trim_type></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Nivel de la jerarquía (titulación)</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>nivel_educativo</name><type>String</type><format/><currency/><decimal/><group/><nullif>Grado universitario</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>nivel_jerarquia</name><type>String</type><format/><currency/><decimal/><group/><nullif>Titulación</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_estudio: titulación</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_estudio</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>nivel_educativo</name><field>nivel_educativo</field><condition>=</condition><name2/></key><key><name>nivel_jerarquia</name><field>nivel_jerarquia</field><condition>=</condition><name2/></key><key><name>cod_titulacion</name><field>clave_origen</field><condition>=</condition><name2/></key><value><name>id_estudio</name><rename>id_estudio</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_universidad (titulación)</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_universidad</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>universidad</name><field>nombre</field><condition>=</condition><name2/></key><value><name>id_universidad</name><rename>id_universidad</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_curso: curso de oferta</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_curso</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>curso_oferta</name><field>curso</field><condition>=</condition><name2/></key><value><name>id_curso</name><rename>id_curso_oferta</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_curso: promoción del empleo</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_curso</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>promocion_empleo</name><field>curso</field><condition>=</condition><name2/></key><value><name>id_curso</name><rename>id_promocion</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Año de inicio de la oferta (splitting)</name>
+    <type>FieldSplitter</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <splitfield>curso_oferta</splitfield>
+    <delimiter>-</delimiter>
+    <enclosure/>
+    <fields><field><name>anio_oferta</name><id/><idrem>N</idrem><type>Integer</type><format/><group/><decimal/><currency/>
+        <length>-1</length><precision>-1</precision><nullif/><ifnull/><trimtype>both</trimtype></field><field><name>anio_fin</name><id/><idrem>N</idrem><type>Integer</type><format/><group/><decimal/><currency/>
+        <length>-1</length><precision>-1</precision><nullif/><ifnull/><trimtype>both</trimtype></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Curso de la nota definitiva = anterior</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>uno</field_name><calc_type>CONSTANT</calc_type><field_a>1</field_a><field_b></field_b>
+      <field_c/><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>Y</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>anio_nota_corte</field_name><calc_type>SUBTRACT</calc_type><field_a>anio_oferta</field_a><field_b>uno</field_b>
+      <field_c/><value_type>Integer</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_curso: curso de la nota de corte</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_curso</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>anio_nota_corte</name><field>anio_inicio</field><condition>=</condition><name2/></key><value><name>id_curso</name><rename>id_curso_nota_corte</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Añadir id_ejecucion (titulación)</name>
+    <type>JoinRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <cache_size>500</cache_size>
+    <main>¿Falta alguna clave? (titulación)</main>
+    <compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>hecho_titulacion</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <schema/>
+    <table>hecho_titulacion</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field></return_field>
+    <fields><field><column_name>id_estudio</column_name><stream_name>id_estudio</stream_name></field><field><column_name>id_universidad</column_name><stream_name>id_universidad</stream_name></field><field><column_name>codigo_centro</column_name><stream_name>cod_centro</stream_name></field><field><column_name>nombre_centro</column_name><stream_name>centro</stream_name></field><field><column_name>id_curso_oferta</column_name><stream_name>id_curso_oferta</stream_name></field><field><column_name>id_promocion</column_name><stream_name>id_promocion</stream_name></field><field><column_name>id_momento</column_name><stream_name>momento_empleo</stream_name></field><field><column_name>id_curso_nota_corte</column_name><stream_name>id_curso_nota_corte</stream_name></field><field><column_name>fecha_extraccion</column_name><stream_name>fecha_extraccion</stream_name></field><field><column_name>plazas</column_name><stream_name>plazas</stream_name></field><field><column_name>creditos</column_name><stream_name>creditos</stream_name></field><field><column_name>precio_credito</column_name><stream_name>precio_credito</stream_name></field><field><column_name>nota_corte</column_name><stream_name>nota_corte</stream_name></field><field><column_name>nota_corte_provisional</column_name><stream_name>nota_corte_provisional</stream_name></field><field><column_name>tasa_afiliacion_media</column_name><stream_name>tasa_afiliacion_media</stream_name></field><field><column_name>base_media_cotizacion</column_name><stream_name>base_media_cotizacion</stream_name></field><field><column_name>pct_indefinidos</column_name><stream_name>pct_indefinidos</stream_name></field><field><column_name>pct_autonomos</column_name><stream_name>pct_autonomos</stream_name></field><field><column_name>pct_cotizacion_universitaria</column_name><stream_name>pct_cotizacion_universitaria</stream_name></field><field><column_name>id_ejecucion</column_name><stream_name>id_ejecucion</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1984</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (titulación): fichero</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/hecho_titulacion_sin_clave</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>640</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (titulación)</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>¿Falta alguna clave? (titulación): fichero</send_true_to>
+    <send_false_to>Añadir id_ejecucion (titulación)</send_false_to>
+    <compare><condition><negated>N</negated><conditions><condition><negated>N</negated><leftvalue>id_estudio</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_universidad</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_curso_oferta</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_promocion</leftvalue><function>IS NULL</function><rightvalue/></condition></conditions></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>512</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Encuesta de la UA (staging)</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT * FROM stg_ua_encuesta</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Nivel de la jerarquía y universidad (encuesta)</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>nivel_educativo</name><type>String</type><format/><currency/><decimal/><group/><nullif>Grado universitario</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>nivel_jerarquia</name><type>String</type><format/><currency/><decimal/><group/><nullif>Titulación</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>codigo_qedu</name><type>String</type><format/><currency/><decimal/><group/><nullif>001</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_estudio: titulación (encuesta)</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_estudio</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>nivel_educativo</name><field>nivel_educativo</field><condition>=</condition><name2/></key><key><name>nivel_jerarquia</name><field>nivel_jerarquia</field><condition>=</condition><name2/></key><key><name>cod_titulacion_qedu</name><field>clave_origen</field><condition>=</condition><name2/></key><value><name>id_estudio</name><rename>id_estudio</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_universidad: UA</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_universidad</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>codigo_qedu</name><field>codigo_qedu</field><condition>=</condition><name2/></key><value><name>id_universidad</name><rename>id_universidad</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_curso: primera promoción</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_curso</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>promocion_desde</name><field>curso</field><condition>=</condition><name2/></key><value><name>id_curso</name><rename>id_promocion_desde</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>dim_curso: última promoción</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <cache>Y</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema/>
+      <table>dim_curso</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>promocion_hasta</name><field>curso</field><condition>=</condition><name2/></key><value><name>id_curso</name><rename>id_promocion_hasta</rename><default/><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Añadir id_ejecucion (encuesta)</name>
+    <type>JoinRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <cache_size>500</cache_size>
+    <main>¿Falta alguna clave? (encuesta)</main>
+    <compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>hecho_encuesta_ua</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>almacen_empleo</connection>
+    <schema/>
+    <table>hecho_encuesta_ua</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field></return_field>
+    <fields><field><column_name>id_estudio</column_name><stream_name>id_estudio</stream_name></field><field><column_name>edicion</column_name><stream_name>edicion</stream_name></field><field><column_name>codigo_plan_ua</column_name><stream_name>codigo_plan_ua</stream_name></field><field><column_name>nombre_centro</column_name><stream_name>centro</stream_name></field><field><column_name>id_universidad</column_name><stream_name>id_universidad</stream_name></field><field><column_name>id_promocion_desde</column_name><stream_name>id_promocion_desde</stream_name></field><field><column_name>id_promocion_hasta</column_name><stream_name>id_promocion_hasta</stream_name></field><field><column_name>titulados_contactables</column_name><stream_name>titulados_contactables</stream_name></field><field><column_name>muestra_teorica</column_name><stream_name>muestra_teorica</stream_name></field><field><column_name>muestra_realizada</column_name><stream_name>muestra_realizada</stream_name></field><field><column_name>error_muestral</column_name><stream_name>error_muestral</stream_name></field><field><column_name>pct_mujeres</column_name><stream_name>pct_mujeres</stream_name></field><field><column_name>pct_hombres</column_name><stream_name>pct_hombres</stream_name></field><field><column_name>meses_primer_empleo</column_name><stream_name>meses_primer_empleo</stream_name></field><field><column_name>pct_empleo_o_estudios</column_name><stream_name>pct_empleo_o_estudios</stream_name></field><field><column_name>pct_recomendaria</column_name><stream_name>pct_recomendaria</stream_name></field><field><column_name>es_poco_fiable</column_name><stream_name>es_poco_fiable</stream_name></field><field><column_name>id_ejecucion</column_name><stream_name>id_ejecucion</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (encuesta): fichero</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/hecho_encuesta_ua_sin_clave</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>896</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Falta alguna clave? (encuesta)</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>¿Falta alguna clave? (encuesta): fichero</send_true_to>
+    <send_false_to>Añadir id_ejecucion (encuesta)</send_false_to>
+    <compare><condition><negated>N</negated><conditions><condition><negated>N</negated><leftvalue>id_estudio</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_universidad</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_promocion_desde</leftvalue><function>IS NULL</function><rightvalue/></condition><condition><operator>OR</operator><negated>N</negated><leftvalue>id_promocion_hasta</leftvalue><function>IS NULL</function><rightvalue/></condition></conditions></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>768</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling>
+
+  </step_error_handling>
+</transformation>

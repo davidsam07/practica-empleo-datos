@@ -1,0 +1,50 @@
+pagina;centro;codigo_plan;grado;titulados_contactables;muestra_teorica;muestra_realizada;error_muestral;pct_mujeres;pct_hombres;meses_primer_empleo;pct_empleo_o_estudios;pct_recomendaria
+3;Facultad de Filosofía y Letras;C001;GEOGRAFÍA Y ORDENACIÓN DEL TERRITORIO;33;30;15;19 %;40,0%;60,0%;5,4;93,3%;86,7%
+3;Facultad de Filosofía y Letras;C002;HISTORIA;189;64;68;10 %;23,5%;76,5%;4,3;77,9%;76,1%
+3;Facultad de Filosofía y Letras;C003;HUMANIDADES;39;30;13;22 %;53,8%;46,2%;3,3;76,9%;92,3%
+3;Facultad de Filosofía y Letras;C004;TURISMO;307;73;79;10 %;69,6%;30,4%;4,0;87,3%;70,4%
+3;Facultad de Filosofía y Letras;C005;ESTUDIOS ÁRABES E ISLÁMICOS;18;18;11;19 %;72,7%;27,3%;14,3;81,8%;81,8%
+3;Facultad de Filosofía y Letras;C006;FILOLOGÍA CATALANA;71;41;40;10 %;70,0%;30,0%;8,5;77,5%;100,0%
+3;Facultad de Filosofía y Letras;C007;ESTUDIOS FRANCESES;35;30;14;21 %;85,7%;14,3%;7,0;71,4%;100,0%
+3;Facultad de Filosofía y Letras;C008;ESPAÑOL: LENGUA Y LITERATURA;107;51;46;11 %;76,1%;23,9%;7,8;78,3%;95,6%
+3;Facultad de Filosofía y Letras;C009;ESTUDIOS INGLESES;154;59;57;10 %;80,7%;19,3%;6,2;86,0%;87,0%
+3;Facultad de Filosofía y Letras;C010;TRADUCCIÓN E INTERPRETACIÓN;346;75;82;9 %;78,0%;22,0%;5,5;78,0%;78,8%
+3;Facultad de Ciencias;C051;GEOLOGÍA;38;30;17;18 %;52,9%;47,1%;6,5;82,4%;87,5%
+3;Facultad de Ciencias;C052;MATEMÁTICAS;107;51;52;10 %;32,7%;67,3%;5,2;86,5%;88,2%
+3;Facultad de Ciencias;C053;QUÍMICA;93;47;45;11 %;46,7 %;53,3 %;5,1;71,1%;84,1%
+3;Facultad de Ciencias;C054;BIOLOGÍA;344;75;101;8 %;50,5%;49,5%;7,8;76,2%;77,4%
+3;Facultad de Ciencias;C055;CIENCIAS DEL MAR;116;53;46;11 %;71,7%;28,3%;8,7;82,6%;97,8%
+3;Facultad de Ciencias;C056;ÓPTICA Y OPTOMETRÍA;98;49;45;11 %;71,1%;28,9%;1,9;95,6%;86,4%
+3;Facultad de Ciencias;C057;FÍSICA;111;52;52;10 %;17,3%;82,7%;6,7;88,5%;78,0%
+3;Facultad de Ciencias;C058;GASTRONOMÍA Y ARTES CULINARIAS;95;48;48;10 %;56,3%;43,8%;5,3;91,7%;68,9%
+4;Facultad de Derecho;C101;GESTIÓN Y ADMINISTRACIÓN PÚBLICA;44;30;25;13 %;36,0%;64,0%;6,6;80,0%;91,3%
+4;Facultad de Derecho;C102;DERECHO;630;83;111;8 %;70,3%;29,7%;8,2;80,2%;81,7%
+4;Facultad de Derecho;C103;CRIMINOLOGÍA;468;80;102;9 %;76,5%;23,5%;3,6;80,4%;78,4%
+4;Facultad de Derecho;C104;RELACIONES LABORALES Y RECURSOS HUMANOS;209;66;66;10 %;63,6%;36,4%;3,9;84,8%;83,9%
+4;Facultad de Derecho;C105;RELACIONES INTERNACIONALES;162;61;62;10 %;69,4%;30,6%;7,3;71,0%;67,2%
+4;Facultad de Derecho;C110;DOBLE GRADO EN DERECHO Y ADE (DADE);159;60;65;9 %;66,2%;33,8%;5,6;95,4%;77,8%
+4;Facultad de Derecho;C111;DOBLE GRADO EN DERECHO Y CRIMINOLOGÍA (DECRIM);178;63;65;10 %;83,1%;16,9%;7,8;76,9%;91,9%
+4;Facultad de Ciencias Económicas y Empresariales;C151;SOCIOLOGÍA;77;43;43;10 %;69,8%;30,2%;7,1;86,0%;73,8%
+4;Facultad de Ciencias Económicas y Empresariales;C152;ADMINISTRACIÓN Y DIRECCIÓN DE EMPRESAS;318;74;79;10 %;44,3%;55,7%;4,4;86,1%;78,9%
+4;Facultad de Ciencias Económicas y Empresariales;C153;ECONOMÍA;203;65;68;10 %;33,8%;66,2%;4,7;91,2%;82,5%
+4;Facultad de Ciencias Económicas y Empresariales;C154;PUBLICIDAD Y RELACIONES PÚBLICAS;536;82;115;8 %;73,0%;27,0%;4,9;80,9%;69,9%
+4;Facultad de Ciencias Económicas y Empresariales;C155;TRABAJO SOCIAL;377;77;94;9 %;88,3%;11,7%;5,3;81,9%;94,5%
+4;Facultad de Ciencias Económicas y Empresariales;C156;MÁRKETING;80;44;33;13 %;72,7%;27,3%;4,6;87,9%;48,1%
+4;Facultad de Ciencias Económicas y Empresariales;C160;DOBEL GRADO EN TURISMO Y ADE (TADE);87;46;35;13 %;77,1%;22,9%;5,2;97,1%;77,1%
+4;;C161;DOBLE GRADO EN ING. INFORMÁTICA Y ADMIN.Y DIRECCIÓN DE EMPRESAS;34;30;20;14 %;10%;90%;1,2;100,0%;77,8%
+5;Escuela Politécnica Superior;C201;INGENIERÍA EN SONIDO E IMAGEN EN TELECOMUNICACIÓN;82;44;44;10 %;27,3%;72,7%;5,2;93,2%;81,4%
+5;Escuela Politécnica Superior;C203;INGENIERÍA EN INFORMÁTICA;277;72;88;9 %;8,0%;92,0%;1,9;96,6%;83,5%
+5;Escuela Politécnica Superior;C204;INGENIERÍA QUÍMICA;93;47;40;12 %;47,5%;52,5%;3,9;80,0%;92,5%
+5;Escuela Politécnica Superior;C205;INGENIERÍA MULTIMEDIA;216;67;71;10 %;29,6%;70,4%;3,6;84,5%;91,4%
+5;Escuela Politécnica Superior;C206;ARQUITECTURA TÉCNICA;57;36;32;12 %;28,1%;71,9%;2,8;93,8%;83,9%
+5;Escuela Politécnica Superior;C207;FUNDAMENTOS DE LA ARQUITECTURA;89;46;44;11 %;54,5%;45,5%;5,3;95,5%;72,5%
+5;Escuela Politécnica Superior;C208;INGENIERÍA CIVIL;61;38;32;12 %;43,8%;56,3%;3,1;93,8%;80,6%
+5;Escuela Politécnica Superior;C210;INGENIERÍA BIOMÉDICA;126;55;55;10 %;56,4%;43,6%;5,6;81,8%;80,0%
+5;Escuela Politécnica Superior;C211;INGENIERÍA ROBÓTICA;117;53;55;10 %;18,2%;81,8%;4,2;94,5%;90,7%
+5;Facultad de Educación;C252;MAESTRO EN EDUCACIÓN INFANTIL;912;87;97;9 %;97 %;3 %;4,9;80,4%;93,4%
+5;Facultad de Educación;C254;MAESTRO EN EDUCACIÓN PRIMARIA;1065;88;99;9 %;79 %;21 %;5,8;81,8%;83,1%
+5;Facultad de Educación;C256;CIENCIAS DE LA ACTIVIDAD FÍSICA Y DEL DEPORTE;244;69;68;10 %;34 %;66 %;6,1;97,1%;87,9%
+5;Facultad de Ciencias de la Salud;C351;ENFERMERÍA;565;82;111;8 %;83,8%;16,2%;1,1;91,9%;99,0%
+5;Facultad de Ciencias de la Salud;C353;NUTRICIÓN HUMANA Y DIETÉTICA;204;66;73;9 %;79,5%;20,5%;7,2;83,6%;80,0%
+5;EURLE (ELDA);C404;Relaciones Laborales y Recursos Humanos (ELDA);24;24;9;26 %;77,8%;22,2%;9,8;100,0%;62,5%
+5;UA;;;9995;2654;2732;1,6%;59,7%;40,3%;5,2;85,0%;83,0%

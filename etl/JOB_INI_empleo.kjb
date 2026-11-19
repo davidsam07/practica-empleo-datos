@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job>
+  <name>JOB_INI_empleo</name>
+  <description>Flujo de trabajo completo: limpieza y preparación de las fuentes en staging, enriquecimiento con Wikidata y carga de las dimensiones y los hechos del almacén, con auditoría en ctl_etl_ejecucion.</description>
+  <extended_description/>
+  <job_version/>
+  <job_status>0</job_status>
+  <directory>/</directory>
+  <created_user>-</created_user>
+  <created_date>2026/11/19 12:00:00.000</created_date>
+  <modified_user>-</modified_user>
+  <modified_date>2026/11/19 12:00:00.000</modified_date>
+  <parameters>
+    <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+    <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+    <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+    <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+  </parameters>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <connection>
+    <name>almacen_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>almacen_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <slaveservers/>
+  <pass_batchid>N</pass_batchid>
+  <shared_objects_file/>
+  <entries>
+    <entry>
+      <name>START</name>
+      <description/>
+      <type>SPECIAL</type>
+      <attributes/>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervalMinutes>60</intervalMinutes>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>48</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Set variables</name>
+      <description/>
+      <type>SET_VARIABLES</type>
+      <attributes/>
+      <replacevars>Y</replacevars>
+      <filename/>
+      <file_variable_type>CURRENT_JOB</file_variable_type>
+      <fields><field><variable_name>QEDU_PROMOCION_EMPLEO</variable_name><variable_value>2019-2020</variable_value><variable_type>CURRENT_JOB</variable_type></field><field><variable_name>QEDU_MOMENTO_EMPLEO</variable_name><variable_value>4</variable_value><variable_type>CURRENT_JOB</variable_type></field><field><variable_name>QEDU_FECHA_EXTRACCION</variable_name><variable_value>2026-10-16</variable_value><variable_type>CURRENT_JOB</variable_type></field></fields>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>176</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Comprobar las conexiones</name>
+      <description/>
+      <type>CHECK_DB_CONNECTIONS</type>
+      <attributes/>
+      <connections><connection><name>staging_empleo</name><waitfor>0</waitfor><waittime>millisecond</waittime></connection><connection><name>almacen_empleo</name><waitfor>0</waitfor><waittime>millisecond</waittime></connection></connections>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>304</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Marcar la ejecución como fallida</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>UPDATE ctl_etl_ejecucion SET fin = NOW(), estado = 'fallida' WHERE fin IS NULL;</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>F</sendOneStatement>
+      <connection>almacen_empleo</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1200</xloc>
+      <yloc>560</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Avisar del error</name>
+      <description/>
+      <type>WRITE_TO_LOG</type>
+      <attributes/>
+      <logmessage>La carga se ha detenido: revisa el registro del paso que ha fallado y data/processed/rechazos.</logmessage>
+      <loglevel>Error</loglevel>
+      <logsubject>JOB_INI_empleo</logsubject>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1376</xloc>
+      <yloc>560</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Abortar</name>
+      <description/>
+      <type>ABORT</type>
+      <attributes/>
+      <message>JOB_INI_empleo ha fallado</message>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1552</xloc>
+      <yloc>560</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_qedu</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_qedu.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>176</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_caracteristicas_titulaciones</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_caracteristicas_titulaciones.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>352</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_informe_ua</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_informe_ua.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>528</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_fp</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_fp.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>704</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_fp_ciclo</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_fp_ciclo.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>880</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_fp_comunidad</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_fp_comunidad.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1056</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_univbase_universidad</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_univbase_universidad.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1232</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_limpieza_univbase_agregados</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_limpieza_univbase_agregados.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1408</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_enriquecimiento_wikidata</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_enriquecimiento_wikidata.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1584</xloc>
+      <yloc>80</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Vaciar los hechos y la tabla puente</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>DELETE FROM hecho_encuesta_ua;
+DELETE FROM hecho_titulacion;
+DELETE FROM agg_insercion_fp_comunidad;
+DELETE FROM agg_insercion_fp_familia;
+DELETE FROM hecho_insercion_fp;
+DELETE FROM agg_insercion_espana;
+DELETE FROM agg_insercion_comunidad;
+DELETE FROM hecho_insercion_universidad;
+DELETE FROM puente_titulacion_ambito;</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>F</sendOneStatement>
+      <connection>almacen_empleo</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1584</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_carga_dimensiones</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_carga_dimensiones.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1408</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_carga_hechos_universidad</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_carga_hechos_universidad.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1232</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_carga_hechos_fp</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_carga_hechos_fp.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1056</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>ETL_INI_carga_titulaciones_encuesta</name>
+      <description/>
+      <type>TRANS</type>
+      <attributes/>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>${Internal.Entry.Current.Directory}/ETL_INI_carga_titulaciones_encuesta.ktr</filename>
+      <transname/>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>N</clear_rows>
+      <clear_files>N</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration>Pentaho local</run_configuration>
+      <suppress_result_data>N</suppress_result_data>
+      <parameters><pass_all_parameters>Y</pass_all_parameters><parameter><name>DB_HOST</name><stream_name/><value>${DB_HOST}</value></parameter><parameter><name>DB_PORT</name><stream_name/><value>${DB_PORT}</value></parameter><parameter><name>DB_USER</name><stream_name/><value>${DB_USER}</value></parameter><parameter><name>DB_PASSWORD</name><stream_name/><value>${DB_PASSWORD}</value></parameter><parameter><name>QEDU_PROMOCION_EMPLEO</name><stream_name/><value>${QEDU_PROMOCION_EMPLEO}</value></parameter><parameter><name>QEDU_MOMENTO_EMPLEO</name><stream_name/><value>${QEDU_MOMENTO_EMPLEO}</value></parameter><parameter><name>QEDU_FECHA_EXTRACCION</name><stream_name/><value>${QEDU_FECHA_EXTRACCION}</value></parameter></parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>880</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Cerrar las ejecuciones (auditoría)</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>UPDATE ctl_etl_ejecucion e
+SET e.fin = NOW(),
+    e.estado = 'correcta',
+    e.filas_vacias = 0,
+    e.filas_cargadas = CASE e.proceso
+        WHEN 'ETL_INI_carga_hechos_universidad' THEN (SELECT COUNT(*) FROM hecho_insercion_universidad h WHERE h.id_ejecucion = e.id_ejecucion) + (SELECT COUNT(*) FROM agg_insercion_comunidad h WHERE h.id_ejecucion = e.id_ejecucion) + (SELECT COUNT(*) FROM agg_insercion_espana h WHERE h.id_ejecucion = e.id_ejecucion)
+        WHEN 'ETL_INI_carga_hechos_fp' THEN (SELECT COUNT(*) FROM hecho_insercion_fp h WHERE h.id_ejecucion = e.id_ejecucion) + (SELECT COUNT(*) FROM agg_insercion_fp_familia h WHERE h.id_ejecucion = e.id_ejecucion) + (SELECT COUNT(*) FROM agg_insercion_fp_comunidad h WHERE h.id_ejecucion = e.id_ejecucion)
+        WHEN 'ETL_INI_carga_titulaciones_encuesta' THEN (SELECT COUNT(*) FROM hecho_titulacion h WHERE h.id_ejecucion = e.id_ejecucion) + (SELECT COUNT(*) FROM hecho_encuesta_ua h WHERE h.id_ejecucion = e.id_ejecucion)
+    END,
+    e.filas_leidas = CASE e.proceso
+        WHEN 'ETL_INI_carga_hechos_universidad' THEN
+            (SELECT COUNT(*) FROM (SELECT DISTINCT universidad, ambito, momento, sexo, promocion FROM staging_empleo.stg_univbase_universidad WHERE universidad IN (SELECT nombre_univbase FROM dim_universidad)) t)
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT comunidad, titularidad, modalidad, ambito, momento, sexo, promocion FROM staging_empleo.stg_univbase_comunidad) t)
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT titularidad, modalidad, ambito, momento, sexo, promocion FROM staging_empleo.stg_univbase_espana) t)
+        WHEN 'ETL_INI_carga_hechos_fp' THEN
+            (SELECT COUNT(*) FROM (SELECT DISTINCT nivel, cohorte, momento, ciclo FROM staging_empleo.stg_fp_ciclo) t)
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT nivel, cohorte, momento, sexo, familia FROM staging_empleo.stg_fp_familia_sexo) t)
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT nivel, cohorte, momento, familia, comunidad FROM staging_empleo.stg_fp_comunidad) t)
+        WHEN 'ETL_INI_carga_titulaciones_encuesta' THEN
+            (SELECT COUNT(*) FROM (SELECT DISTINCT cod_titulacion, cod_centro, curso_oferta FROM staging_empleo.stg_qedu_oferta) t) + (SELECT COUNT(*) FROM (SELECT DISTINCT codigo_plan_ua FROM staging_empleo.stg_ua_encuesta) t)
+    END
+WHERE e.fin IS NULL;
+UPDATE ctl_etl_ejecucion
+SET filas_rechazadas = IF(filas_leidas &gt;= filas_cargadas, filas_leidas - filas_cargadas, 0)
+WHERE estado = 'correcta' AND filas_rechazadas IS NULL;</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>F</sendOneStatement>
+      <connection>almacen_empleo</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>528</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Escribir en el registro</name>
+      <description/>
+      <type>WRITE_TO_LOG</type>
+      <attributes/>
+      <logmessage>Carga terminada: consulta v_ctl_calidad_cargas para ver las filas leídas y cargadas.</logmessage>
+      <loglevel>Basic</loglevel>
+      <logsubject>JOB_INI_empleo</logsubject>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>352</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>Success</name>
+      <description/>
+      <type>SUCCESS</type>
+      <attributes/>
+
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>176</xloc>
+      <yloc>400</yloc>
+      <attributes_kjc/>
+    </entry>
+  </entries>
+  <hops>
+    <hop><from>START</from><to>Set variables</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Set variables</from><to>Comprobar las conexiones</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Marcar la ejecución como fallida</from><to>Avisar del error</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Avisar del error</from><to>Abortar</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>Y</unconditional></hop>
+    <hop><from>Comprobar las conexiones</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Comprobar las conexiones</from><to>ETL_INI_limpieza_qedu</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_qedu</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_qedu</from><to>ETL_INI_caracteristicas_titulaciones</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_caracteristicas_titulaciones</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_caracteristicas_titulaciones</from><to>ETL_INI_limpieza_informe_ua</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_informe_ua</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_informe_ua</from><to>ETL_INI_limpieza_fp</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp</from><to>ETL_INI_limpieza_fp_ciclo</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp_ciclo</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp_ciclo</from><to>ETL_INI_limpieza_fp_comunidad</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp_comunidad</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_fp_comunidad</from><to>ETL_INI_limpieza_univbase_universidad</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_univbase_universidad</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_univbase_universidad</from><to>ETL_INI_limpieza_univbase_agregados</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_univbase_agregados</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_limpieza_univbase_agregados</from><to>ETL_INI_enriquecimiento_wikidata</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_enriquecimiento_wikidata</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_enriquecimiento_wikidata</from><to>Vaciar los hechos y la tabla puente</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Vaciar los hechos y la tabla puente</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Vaciar los hechos y la tabla puente</from><to>ETL_INI_carga_dimensiones</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_dimensiones</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_dimensiones</from><to>ETL_INI_carga_hechos_universidad</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_hechos_universidad</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_hechos_universidad</from><to>ETL_INI_carga_hechos_fp</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_hechos_fp</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_hechos_fp</from><to>ETL_INI_carga_titulaciones_encuesta</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_titulaciones_encuesta</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>ETL_INI_carga_titulaciones_encuesta</from><to>Cerrar las ejecuciones (auditoría)</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Cerrar las ejecuciones (auditoría)</from><to>Escribir en el registro</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Escribir en el registro</from><to>Success</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>Y</evaluation><unconditional>N</unconditional></hop>
+    <hop><from>Cerrar las ejecuciones (auditoría)</from><to>Marcar la ejecución como fallida</to><from_nr>0</from_nr><to_nr>0</to_nr><enabled>Y</enabled><evaluation>N</evaluation><unconditional>N</unconditional></hop>
+  </hops>
+  <notepads>
+    <notepad>
+      <note>1. Inicio y parámetros: los datos de conexión llegan como parámetros del job (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD) y
+Set variables fija los valores de QEDU que necesita la carga. Después se comprueba que las dos bases de datos responden.</note>
+      <xloc>48</xloc><yloc>0</yloc><width>720</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>2. Limpieza y preparación: cada transformación deja sus datos limpios en staging_empleo. El orden importa: características,
+informe de la UA y Wikidata leen lo que dejan QEDU y UNIVbase.</note>
+      <xloc>784</xloc><yloc>0</yloc><width>640</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>3. Carga del almacén: se vacían los hechos, se cargan las dimensiones (insert/update) y después los hechos.
+Al final se cierra la auditoría. Si un paso falla (flecha roja), se marca la ejecución como fallida y el job se detiene.</note>
+      <xloc>176</xloc><yloc>480</yloc><width>720</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <attributes/>
+</job>

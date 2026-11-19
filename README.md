@@ -19,13 +19,15 @@ data/raw/        datos originales, sin modificar
   qedu/          titulaciones de la UA, la UMH y la UV (QEDU): respuestas JSON y CSV aplanado
   univbase/      tablas de afiliación de egresados universitarios (UNIVbase), en .csv.gz
   fp/            tablas de inserción laboral de FP (EDUCAbase) e índice de tablas
-  ua/            informe de inserción de grados de la UA 2025 (PDF; no se publica, se descarga con su script)
-data/reference/  tablas de referencia hechas por el grupo (familias FP → ISCED-F; ámbitos QEDU → UNIVbase)
+  ua/            informe de inserción de grados de la UA 2025 (el PDF no se publica, se descarga con su script)
+                 y sus tablas copiadas tal cual a CSV (informe_ua_2025_tablas.csv)
+data/reference/  tablas de referencia hechas por el grupo (familias FP → ISCED-F; ámbitos QEDU → UNIVbase; jerarquía
+                 de UNIVbase; nombres de ciclo, de grado de la UA y de universidad revisados)
 data/processed/  datos limpios e integrados
 scripts/         extracción de datos y tablas de referencia (Python)
 sql/             scripts de creación del almacén de datos (MySQL 8.0)
 etl/             transformaciones y trabajos de Pentaho (.ktr, .kjb)
-rdf/             generación de tripletas schema.org
+rdf/             tripletas schema.org: generación, reglas SHACL, consultas SPARQL y validación
 viz/             visualizaciones
 docs/            memoria, perfil de calidad de los datos, chuleta de fuentes y figuras del diseño
 docker/          script que solo usa el contenedor local
@@ -48,6 +50,7 @@ Las figuras del diseño están en `docs/figuras`: el modelo conceptual en notaci
 | `sql/02_dimensiones_fijas.sql` | Cursos, momento de la medida, sexo, tipo de universidad y territorios con código INE |
 | `sql/03_vistas.sql` | Una vista por pregunta del proyecto (P1 a P5) y dos vistas de control de calidad (`v_ctl_*`) |
 | `sql/04_seguridad.sql` | Roles `rol_lectura` (visualizaciones) y `rol_carga` (Pentaho) |
+| `sql/05_staging.sql` | Tablas de staging que llenan las transformaciones de Pentaho y el conjunto de datos `ds_titulaciones` |
 
 Casi todas las medidas son no aditivas (tasas y medias): las vistas no las suman. Los scripts se pueden ejecutar en MySQL Workbench en orden, o levantar la base de datos con Docker:
 
@@ -55,7 +58,7 @@ Casi todas las medidas son no aditivas (tasas y medias): las vistas no las suman
 docker compose up -d
 ```
 
-La primera vez ejecuta los cuatro scripts de `sql/` y da los roles al usuario local. Conexión (Pentaho, MySQL Workbench): `localhost:3307`, base `almacen_empleo`, usuario y contraseña `practica` (solo para uso local). Para borrarla y crearla de nuevo: `docker compose down -v` y otra vez `docker compose up -d`.
+La primera vez ejecuta los cinco scripts de `sql/` y da los roles al usuario local. Conexión (Pentaho, MySQL Workbench): `localhost:3307`, base `almacen_empleo`, usuario y contraseña `practica` (solo para uso local). Para borrarla y crearla de nuevo: `docker compose down -v` y otra vez `docker compose up -d`.
 
 La tabla `data/reference/equivalencias_ambitos_qedu_univbase.csv` traduce los códigos de ámbito de QEDU a los ámbitos de UNIVbase. Se genera con `py scripts/construir_equivalencias_ambitos.py`, que comprueba cada equivalencia con los datos: la media nacional de cada ámbito publicada por QEDU tiene que coincidir con la de UNIVbase.
 
@@ -66,14 +69,65 @@ Requisitos: Pentaho Data Integration CE 10.2 (`pdi-ce-10.2.0.0-222`), Java 11 a 
 | Transformación | Qué limpia | Resultado |
 |---|---|---|
 | `etl/ETL_INI_limpieza_qedu.ktr` | Espacios sobrantes y repetidos; símbolos (€, %), separador de miles y coma decimal; `NC` y `N/D` a nulo; nota de corte definitiva (curso anterior) y provisional; titulaciones repetidas en otro centro | 179 ofertas en `stg_qedu_oferta` y 163 titulaciones únicas en `stg_qedu_titulacion`; 16 repeticiones apartadas |
-| `etl/ETL_INI_limpieza_fp.ktr` | Une tres tablas con columnas distintas (afiliación, bases, contratos) de grado medio y superior; `..` y `.` (secreto estadístico) fuera; marca `(p)` de provisional; llamadas a nota `(1)`, `(3)`; etiquetas a códigos | 58.464 filas leídas, 13.289 sin valor publicado, 45.175 en `stg_fp_familia_sexo` |
+| `etl/ETL_INI_limpieza_fp.ktr` | Une tres tablas con columnas distintas (afiliación, bases, contratos) de grado medio y superior; `..` y `.` (secreto estadístico) fuera; marca `(p)` de provisional; llamadas a nota `(1)`, `(3)`; etiquetas a códigos; valores atípicos y validación (ver abajo) | 58.464 filas leídas, 13.289 sin valor publicado, 45.175 en `stg_fp_familia_sexo`, 52 de ellas marcadas como atípicas |
+| `etl/ETL_INI_limpieza_fp_ciclo.ktr` | Lo mismo por ciclo formativo, más la **unificación de nombres**: los ciclos se normalizan (mayúsculas, sin tildes ni llamadas a nota). Los que siguen sin coincidir entre la tabla de afiliación y la de bases se comparan con **Jaro-Winkler** (*Fuzzy match*), que deja propuestas en `data/processed/revision/`. Las parejas revisadas a mano están en la tabla de referencia `data/reference/equivalencias_ciclos_fp.csv`, y el ETL las aplica | 35.040 filas leídas, 7.603 sin valor publicado, 27.437 en `stg_fp_ciclo`, 52 marcadas como atípicas; 6 nombres revisados (4 equivalencias, 2 sin pareja) |
 | `etl/ETL_INI_limpieza_univbase_universidad.ktr` | Lee los `.csv.gz` directamente; quita las filas `Total…` (repiten la tabla nacional) y el % de temporales (100 − indefinidos); casillas vacías; `24.147,35` a número y `4 años` a 4 | 950.400 filas leídas, 232.761 en `stg_univbase_universidad` |
+| `etl/ETL_INI_limpieza_informe_ua.ktr` | Encuesta de la UA (PDF pasado a CSV, ver abajo): porcentajes escritos como texto (`19 %`, `40,0%`), coma decimal, la errata `DOBEL GRADO`, la fila de total. **Control de la carga**: la suma de los grados tiene que dar el total que publica la UA. **String matching** con QEDU: la misma normalización en las dos fuentes, *Fuzzy match* para las propuestas y la tabla de referencia `data/reference/equivalencias_grados_ua_qedu.csv`. Marca como poco fiables los grados con un error muestral por encima del 10 % y valida la coherencia (mujeres + hombres = 100) y los rangos | 48 grados en `stg_ua_encuesta`, todos con su titulación de QEDU (43 coinciden tras normalizar y 5 por la tabla de referencia); las sumas cuadran con el total (9.995 titulados, 2.732 encuestas); 18 grados poco fiables |
+| `etl/ETL_INI_limpieza_univbase_agregados.ktr` | Las tablas de UNIVbase de toda España y por comunidad: las mismas reglas que la de universidades, más los indicadores que solo tiene España (tasa media y tramos de sueldo, con euros y porcentajes en la misma columna). El nombre de la comunidad se normaliza con expresiones regulares (`Madrid (Comunidad de)` → `Comunidad de Madrid`) para que coincida con `dim_territorio` | España: 505.440 filas leídas, 353.059 en `stg_univbase_espana`. Comunidades: 1.846.800 leídas, 97.200 totales nacionales repetidos, 431.448 en `stg_univbase_comunidad` |
+| `etl/ETL_INI_limpieza_fp_comunidad.ktr` | Tasa de afiliación media de FP por familia y comunidad (`afil_2_10` y `afil_3_10`): secreto estadístico, `(p)`, llamadas a nota y nombre de la comunidad (`Madrid, Comunidad de` → `Comunidad de Madrid`) | 28.711 filas en `stg_fp_comunidad` |
+| `etl/ETL_INI_enriquecimiento_wikidata.ktr` | **Servicio web y enriquecimiento**: el paso *REST client* consulta el punto SPARQL de Wikidata (universidades de España con coordenadas, fundación, web, titularidad y comunidad) y el paso *JSON input* lee la respuesta. Las universidades de QEDU, UNIVbase y Wikidata se emparejan por **string matching** (misma normalización en las tres) y la tabla de referencia `data/reference/equivalencias_universidades_wikidata.csv` (Wikidata llama "Universidad Miguel Hernández" a la UMH) | 179 universidades de Wikidata; las 3 del proyecto en `stg_universidad` con su identificador (Q2037040, Q24676, Q383568), coordenadas, año de fundación y web |
+| `etl/ETL_INI_caracteristicas_titulaciones.ktr` | Ingeniería de características sobre QEDU limpio:<br>• texto: dobles grados (PCEO) y nombre corto con expresiones regulares;<br>• splitting: curso de oferta y ámbitos de los dobles grados;<br>• binning: tramos de empleo, sueldo y nota de corte;<br>• one-hot: la universidad en tres columnas 0/1;<br>• normalización Min-Max y Z-score, e índice de empleo. | 179 filas en `ds_titulaciones` (también en `data/processed/ds_titulaciones.csv`) y 186 en `stg_qedu_titulacion_ambito`, la base de la tabla puente; 3 ámbitos repetidos en el mismo doble grado apartados |
 
-Cada transformación crea y vacía sus tablas de staging al empezar, envía las filas que no se pueden convertir o que se repiten por un flujo de error a `data/processed/rechazos/` y guarda el nombre del fichero de origen en cada fila. La conexión usa los parámetros `DB_HOST`, `DB_PORT` (3307 por defecto), `DB_USER` y `DB_PASSWORD`. Para ejecutar una transformación desde la carpeta de Pentaho:
+**Valores atípicos y validación (FP).** Las bases de cotización se marcan como atípicas (`es_atipico`, `motivo_atipico`), sin borrarlas, con dos reglas:
+- menos de 9.000 euros al año a jornada completa es imposible (por ejemplo, la base media de 248 € de "Energía y agua" en 2019-2020);
+- por grupo de nivel, indicador y momento, quedar fuera de Q1 − 3·RIQ o de Q3 + 3·RIQ.
+
+Después, el paso *Data validator* comprueba las reglas del dominio y envía lo que no las cumple a `data/processed/rechazos/`:
+- nivel 2 o 3;
+- promoción con formato `AAAA-AAAA`;
+- momento de 0 a 4;
+- indicador conocido;
+- valor no negativo;
+- sexo T, M o H.
+
+Los porcentajes por encima de 100 van a otro fichero de rechazos.
+
+Las tablas de staging se crean con `sql/05_staging.sql`. Cada transformación las vacía al arrancar con la opción *Truncate table* de su salida a tabla, envía las filas que no se pueden convertir o que se repiten por un flujo de error a `data/processed/rechazos/` y guarda el nombre del fichero de origen en cada fila. `ETL_INI_caracteristicas_titulaciones` y `ETL_INI_limpieza_informe_ua` leen lo que deja `ETL_INI_limpieza_qedu`, así que se ejecutan después. La conexión usa los parámetros `DB_HOST`, `DB_PORT` (3307 por defecto), `DB_USER` y `DB_PASSWORD`. Para ejecutar una transformación desde la carpeta de Pentaho:
 
 ```bash
 Pan.bat /file:C:\ruta\al\proyecto\etl\ETL_INI_limpieza_qedu.ktr /level:Basic /param:DB_PORT=3307
 ```
+
+**Por qué hay un paso en Python antes del ETL de la UA.** El informe solo se publica en PDF y Pentaho no tiene ningún paso que lea tablas de un PDF. `scripts/extraer_tablas_informe_ua.py` copia las celdas tal como están escritas a `data/raw/ua/informe_ua_2025_tablas.csv`, sin limpiar nada; solo deshace la celda combinada del centro, que abarca varias filas. Toda la limpieza se hace en Pentaho.
+
+## Carga del almacén y job (apartado 4, tarea 3)
+
+`etl/JOB_INI_empleo.kjb` es el flujo de trabajo que lo ejecuta todo en orden:
+1. **Inicio y parámetros**: `START` y *Set variables*. Los datos de conexión llegan como parámetros del job (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`) y *Set variables* fija los valores de QEDU que necesita la carga (`QEDU_PROMOCION_EMPLEO`, `QEDU_MOMENTO_EMPLEO`, `QEDU_FECHA_EXTRACCION`). Después se comprueba que las dos bases de datos responden.
+2. **Limpieza y preparación**: las nueve transformaciones `ETL_INI_limpieza_*`, la de características y la de Wikidata. El orden importa: características, el informe de la UA y Wikidata leen lo que dejan QEDU y UNIVbase.
+3. **Carga del almacén**: una entrada SQL vacía los hechos y la tabla puente, y se cargan las dimensiones y después los hechos.
+4. **Auditoría**: al final, otra entrada SQL cierra cada ejecución en `ctl_etl_ejecucion` con las filas leídas y cargadas.
+
+Si un paso falla, se marca la ejecución como fallida, se escribe el error en el registro y el job se detiene.
+
+| Transformación de carga | Qué hace | Resultado |
+|---|---|---|
+| `etl/ETL_INI_carga_dimensiones.ktr` | *Insert / update* por clave natural: estudios de grado (jerarquía de UNIVbase de `data/reference/ambitos_univbase_isced.csv` y titulaciones de QEDU), familias y ciclos de FP (con su campo ISCED-F) y universidades (tipo y comunidad con *Database lookup*). Repetir la carga no duplica filas | 352 estudios en `dim_estudio` (40 campos y ámbitos de grado, 163 titulaciones, 48 familias y 101 ciclos) y 3 universidades en `dim_universidad` |
+| `etl/ETL_INI_carga_hechos_universidad.ktr` | *Row denormaliser* (una columna por indicador; la entrada va ordenada con *Sort rows* o con `ORDER BY`) y *Database lookup* de las claves subrogadas | 4.318 filas en `hecho_insercion_universidad` (UA, UMH y UV), 143.058 en `agg_insercion_comunidad` y 33.512 en `agg_insercion_espana` |
+| `etl/ETL_INI_carga_hechos_fp.ktr` | Igual para FP. Una fila es atípica o provisional si lo es alguno de sus indicadores, lo que se calcula con una función de ventana antes de pivotar | 4.816 filas en `hecho_insercion_fp`, 7.212 en `agg_insercion_fp_familia` y 28.711 en `agg_insercion_fp_comunidad` |
+| `etl/ETL_INI_carga_titulaciones_encuesta.ktr` | Tabla puente, oferta de QEDU y encuesta de la UA. Lee los parámetros de QEDU con *Get variables*. La nota de corte definitiva es la del curso anterior al de la oferta (*splitting* del curso y resta) | 186 filas en `puente_titulacion_ambito`, 179 en `hecho_titulacion` y 48 en `hecho_encuesta_ua` |
+
+Cada transformación de carga abre una fila en `ctl_etl_ejecucion` y su identificador acompaña a cada hecho (`id_ejecucion`). Las filas a las que les falta alguna clave van a `data/processed/rechazos/*_sin_clave.csv`. En la última ejecución no ha faltado ninguna. Para ejecutar el job desde la carpeta de Pentaho:
+
+```bash
+Kitchen.bat /file:C:\ruta\al\proyecto\etl\JOB_INI_empleo.kjb /level:Basic /param:DB_PORT=3307
+```
+
+La tabla `data/reference/ambitos_univbase_isced.csv` guarda la jerarquía de estudios de UNIVbase (campo ISCED-F → ámbito). El campo de cada ámbito solo se deduce del orden de su tabla; la genera `py scripts/construir_ambitos_isced.py`.
+
+## Datos enlazados (apartado 5)
+
+En `rdf/`: `generar_rdf.py` pasa una parte del almacén a tripletas schema.org (`rdf/salida/empleo_estudios.ttl`), con las universidades enlazadas a Wikidata (`owl:sameAs`) y la clasificación ISCED-F como vocabulario controlado. `validar_rdf.py` comprueba la sintaxis, los recuentos, que los términos existen en schema.org, las reglas SHACL y la fidelidad con el almacén. Detalles en `rdf/README.md`.
 
 ## Cómo reproducir la extracción
 
@@ -87,6 +141,7 @@ py scripts/extraer_qedu.py --univ 018
 py scripts/descargar_univbase.py
 py scripts/descargar_fp.py
 py scripts/descargar_informe_ua.py
+py scripts/extraer_tablas_informe_ua.py
 py scripts/perfilar_datos.py
 ```
 
@@ -103,7 +158,7 @@ Las tablas de UNIVbase se guardan comprimidas con gzip porque cada una trae el p
 | [QEDU](https://www.ciencia.gob.es/qedu.html) | Ministerio de Ciencia, Innovación y Universidades | Por titulación y universidad: tasa de afiliación, base media de cotización, contratos indefinidos, autónomos, nota de corte, plazas y precio del crédito | Servicio JSON de la web (no documentado) |
 | [UNIVbase: afiliación de egresados](https://www.ciencia.gob.es/Ministerio/Estadisticas/SIIU/Afiliacion.html) | Ministerio de Ciencia, Innovación y Universidades | Por universidad, ámbito de estudio y sexo; promociones 2009-10 a 2019-20 | PC-Axis, Excel, CSV |
 | [Inserción laboral de graduados en FP](https://www.educacionfpydeportes.gob.es/servicios-al-ciudadano/estadisticas/laborales/insercion.html) | Ministerio de Educación, FP y Deportes | Por familia profesional, ciclo, comunidad autónoma y sexo; promociones 2011-12 a 2022-23 | CSV, XLSX, PC-Axis (EDUCAbase) |
-| [Informe de inserción laboral de grados UA 2025](https://utc.ua.es/it/documentos/observatorio-medida/informe-insercion-laboral-grados-ua-2025-web.pdf) | Unidad Técnica de Calidad, UA | Por grado: meses hasta el primer empleo, porcentaje con empleo, porcentaje que recomendaría el grado | PDF |
+| [Informe de inserción laboral de grados UA 2025](https://utc.ua.es/it/documentos/observatorio-medida/informe-insercion-laboral-grados-ua-2025-web.pdf) | Unidad Técnica de Calidad, UA | Por grado: meses hasta el primer empleo, porcentaje con empleo, porcentaje que recomendaría el grado | PDF (tablas extraídas a CSV) |
 | [Dades obertes GVA](https://dadesobertes.gva.es/) | Generalitat Valenciana | Alumnado de FP por centro y ciclo (2014-2025) y centros docentes con coordenadas | CSV, API CKAN, WFS |
 | [Wikidata](https://www.wikidata.org/) | Wikimedia | Universidades y municipios | SPARQL |
 | [ESCO](https://esco.ec.europa.eu/en/use-esco/use-esco-services-api) | Comisión Europea | Ocupaciones y competencias (vocabulario controlado) | API REST |
@@ -136,5 +191,4 @@ Detalle y cifras en `docs/perfil_de_datos.md`.
 
 ## Pendiente
 
-- Validar el tema con el profesorado.
 - Añadir autores y licencia.

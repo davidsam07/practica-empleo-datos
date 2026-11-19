@@ -1,0 +1,2040 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>ETL_INI_limpieza_informe_ua</name>
+    <description>Encuesta de inserción laboral de la UA (informe en PDF, edición 2025): limpieza, control de totales, cruce con QEDU por string matching y tabla de referencia, fiabilidad y validación.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>DB_HOST</name><default_value>localhost</default_value><description>Servidor MySQL</description></parameter>
+      <parameter><name>DB_PORT</name><default_value>3307</default_value><description>Puerto (3307 con docker compose)</description></parameter>
+      <parameter><name>DB_USER</name><default_value>practica</default_value><description>Usuario con rol_carga</description></parameter>
+      <parameter><name>DB_PASSWORD</name><default_value>practica</default_value><description>Contraseña (solo uso local)</description></parameter>
+    </parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Origen: el informe solo existe en PDF y Pentaho no tiene un paso que lea tablas de un PDF.
+scripts/extraer_tablas_informe_ua.py copia las celdas tal cual a un CSV; toda la limpieza se hace aquí:
+porcentajes como texto (&quot;19 %&quot;, &quot;40,0%&quot;), coma decimal, espacios y la errata &quot;DOBEL GRADO&quot;.</note>
+      <xloc>64</xloc><yloc>448</yloc><width>620</width><heigth>56</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>Validación de la carga: la suma de los 48 grados tiene que dar el total que publica la UA
+(titulados, muestra teórica y muestra realizada). El resultado queda en data/processed/revision.</note>
+      <xloc>864</xloc><yloc>576</yloc><width>560</width><heigth>40</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>String matching: tras normalizar, 43 de los 48 grados coinciden con QEDU. Los otros 5 se revisan a mano:
+Jaro-Winkler propone &quot;Derecho&quot; para &quot;Derecho y ADE&quot; (0,93), porque premia el comienzo igual de las palabras.
+Tabla de referencia: data/reference/equivalencias_grados_ua_qedu.csv guarda las parejas aprobadas.</note>
+      <xloc>1824</xloc><yloc>736</yloc><width>680</width><heigth>56</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+    <notepad>
+      <note>Fiabilidad: el propio informe considera alto un error muestral por encima del 10 %;
+esos grados se marcan (es_poco_fiable), no se borran. Coherencia: mujeres + hombres = 100 (±0,2 por redondeo)
+y muestra realizada &lt;= titulados. Data validator: rangos y formatos del dominio.</note>
+      <xloc>2624</xloc><yloc>448</yloc><width>640</width><heigth>56</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
+      <bordercolorred>214</bordercolorred><bordercolorgreen>182</bordercolorgreen><bordercolorblue>86</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <connection>
+    <name>staging_empleo</name>
+    <server>${DB_HOST}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>staging_empleo</database>
+    <port>${DB_PORT}</port>
+    <username>${DB_USER}</username>
+    <password>${DB_PASSWORD}</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.characterEncoding</code><attribute>UTF-8</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>${DB_PORT}</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop><from>Rechazos de conversión: mensaje en una línea</from><to>Rechazos de conversión</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir a número</from><to>Rechazos de conversión: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Leer tablas del informe (CSV)</from><to>Quitar espacios al inicio y al final</to><enabled>Y</enabled></hop>
+    <hop><from>Quitar espacios al inicio y al final</from><to>Corregir errores de texto</to><enabled>Y</enabled></hop>
+    <hop><from>Corregir errores de texto</from><to>Quitar % y espacios; coma decimal</to><enabled>Y</enabled></hop>
+    <hop><from>Quitar % y espacios; coma decimal</from><to>Convertir a número</to><enabled>Y</enabled></hop>
+    <hop><from>Convertir a número</from><to>¿Fila del total de la UA?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Fila del total de la UA?</from><to>Total publicado por la UA</to><enabled>Y</enabled></hop>
+    <hop><from>¿Fila del total de la UA?</from><to>Copiar los grados</to><enabled>Y</enabled></hop>
+    <hop><from>Copiar los grados</from><to>Sumar los grados</to><enabled>Y</enabled></hop>
+    <hop><from>Sumar los grados</from><to>Juntar con el total publicado</to><enabled>Y</enabled></hop>
+    <hop><from>Total publicado por la UA</from><to>Juntar con el total publicado</to><enabled>Y</enabled></hop>
+    <hop><from>Juntar con el total publicado</from><to>Diferencias con el total</to><enabled>Y</enabled></hop>
+    <hop><from>Diferencias con el total</from><to>¿Cuadran las sumas?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Cuadran las sumas?</from><to>Cuadra</to><enabled>Y</enabled></hop>
+    <hop><from>¿Cuadran las sumas?</from><to>No cuadra</to><enabled>Y</enabled></hop>
+    <hop><from>Cuadra</from><to>Control de totales</to><enabled>Y</enabled></hop>
+    <hop><from>No cuadra</from><to>Control de totales</to><enabled>Y</enabled></hop>
+    <hop><from>Copiar los grados</from><to>Edición y promociones encuestadas</to><enabled>Y</enabled></hop>
+    <hop><from>Edición y promociones encuestadas</from><to>Clave del grado en mayúsculas</to><enabled>Y</enabled></hop>
+    <hop><from>Clave del grado en mayúsculas</from><to>Clave del grado sin tildes</to><enabled>Y</enabled></hop>
+    <hop><from>Clave del grado sin tildes</from><to>Clave del grado sin siglas ni signos</to><enabled>Y</enabled></hop>
+    <hop><from>Titulaciones de la UA en QEDU</from><to>Clave QEDU en mayúsculas</to><enabled>Y</enabled></hop>
+    <hop><from>Clave QEDU en mayúsculas</from><to>Clave QEDU sin tildes</to><enabled>Y</enabled></hop>
+    <hop><from>Clave QEDU sin tildes</from><to>Clave QEDU sin siglas ni signos</to><enabled>Y</enabled></hop>
+    <hop><from>Clave del grado sin siglas ni signos</from><to>Titulación de QEDU más parecida (Jaro-Winkler)</to><enabled>Y</enabled></hop>
+    <hop><from>Clave QEDU sin siglas ni signos</from><to>Titulación de QEDU más parecida (Jaro-Winkler)</to><enabled>Y</enabled></hop>
+    <hop><from>Titulación de QEDU más parecida (Jaro-Winkler)</from><to>¿Similitud menor que 1?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Similitud menor que 1?</from><to>Campos de la propuesta</to><enabled>Y</enabled></hop>
+    <hop><from>¿Similitud menor que 1?</from><to>Coincide tras normalizar</to><enabled>Y</enabled></hop>
+    <hop><from>Campos de la propuesta</from><to>Propuestas para revisar</to><enabled>Y</enabled></hop>
+    <hop><from>Clave del grado sin siglas ni signos</from><to>Aplicar la tabla de referencia</to><enabled>Y</enabled></hop>
+    <hop><from>Equivalencias de grados revisadas</from><to>Aplicar la tabla de referencia</to><enabled>Y</enabled></hop>
+    <hop><from>Clave QEDU sin siglas ni signos</from><to>Código de la titulación en QEDU</to><enabled>Y</enabled></hop>
+    <hop><from>Aplicar la tabla de referencia</from><to>Clave final del grado</to><enabled>Y</enabled></hop>
+    <hop><from>Clave final del grado</from><to>Código de la titulación en QEDU</to><enabled>Y</enabled></hop>
+    <hop><from>Código de la titulación en QEDU</from><to>¿Tiene pareja en QEDU?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Tiene pareja en QEDU?</from><to>Suma de mujeres y hombres</to><enabled>Y</enabled></hop>
+    <hop><from>¿Tiene pareja en QEDU?</from><to>Grado sin pareja en QEDU</to><enabled>Y</enabled></hop>
+    <hop><from>Grado sin pareja en QEDU</from><to>Suma de mujeres y hombres</to><enabled>Y</enabled></hop>
+    <hop><from>Suma de mujeres y hombres</from><to>¿Mujeres + hombres = 100 y muestra &lt;= titulados?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Mujeres + hombres = 100 y muestra &lt;= titulados?</from><to>¿Error muestral por encima del 10 %?</to><enabled>Y</enabled></hop>
+    <hop><from>¿Mujeres + hombres = 100 y muestra &lt;= titulados?</from><to>Fila incoherente</to><enabled>Y</enabled></hop>
+    <hop><from>¿Error muestral por encima del 10 %?</from><to>Poco fiable: error &gt; 10 %</to><enabled>Y</enabled></hop>
+    <hop><from>¿Error muestral por encima del 10 %?</from><to>Fiable</to><enabled>Y</enabled></hop>
+    <hop><from>Poco fiable: error &gt; 10 %</from><to>Campos de staging</to><enabled>Y</enabled></hop>
+    <hop><from>Fiable</from><to>Campos de staging</to><enabled>Y</enabled></hop>
+    <hop><from>Campos de staging</from><to>Un grado por código de plan</to><enabled>Y</enabled></hop>
+    <hop><from>Un grado por código de plan</from><to>Validar reglas del dominio</to><enabled>Y</enabled></hop>
+    <hop><from>Validar reglas del dominio</from><to>stg_ua_encuesta</to><enabled>Y</enabled></hop>
+    <hop><from>Código de plan repetido: mensaje en una línea</from><to>Código de plan repetido</to><enabled>Y</enabled></hop>
+    <hop><from>Un grado por código de plan</from><to>Código de plan repetido: mensaje en una línea</to><enabled>Y</enabled></hop>
+    <hop><from>Fila que no cumple las reglas: mensaje en una línea</from><to>Fila que no cumple las reglas</to><enabled>Y</enabled></hop>
+    <hop><from>Validar reglas del dominio</from><to>Fila que no cumple las reglas: mensaje en una línea</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Leer tablas del informe (CSV)</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/raw/ua</name>
+      <filemask>informe_ua_\d{4}_tablas\.csv</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>pagina</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>centro</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>codigo_plan</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>grado</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>titulados_contactables</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>muestra_teorica</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>muestra_realizada</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>error_muestral</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>pct_mujeres</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>pct_hombres</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>meses_primer_empleo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>pct_empleo_o_estudios</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>pct_recomendaria</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>64</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Quitar espacios al inicio y al final</name>
+    <type>StringOperations</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><in_stream_name>centro</in_stream_name><out_stream_name/><trim_type>both</trim_type>
+        <lower_upper>none</lower_upper><padding_type>none</padding_type><pad_char/><pad_len/><init_cap>no</init_cap>
+        <mask_xml>none</mask_xml><digits>none</digits><remove_special_characters>none</remove_special_characters></field>
+      <field><in_stream_name>grado</in_stream_name><out_stream_name/><trim_type>both</trim_type>
+        <lower_upper>none</lower_upper><padding_type>none</padding_type><pad_char/><pad_len/><init_cap>no</init_cap>
+        <mask_xml>none</mask_xml><digits>none</digits><remove_special_characters>none</remove_special_characters></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>224</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Corregir errores de texto</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>grado</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s{2,}</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^DOBEL\b</replace_string>
+        <replace_by_string>DOBLE</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>384</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Quitar % y espacios; coma decimal</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>titulados_contactables</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>muestra_teorica</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>muestra_realizada</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>error_muestral</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_mujeres</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_hombres</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>meses_primer_empleo</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_empleo_o_estudios</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_recomendaria</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[\s %]</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>error_muestral</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_mujeres</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_hombres</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>meses_primer_empleo</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_empleo_o_estudios</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>pct_recomendaria</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>,</replace_string>
+        <replace_by_string>.</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>544</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Convertir a número</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <select_unspecified>Y</select_unspecified>
+      <meta><name>pagina</name><rename>pagina</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>titulados_contactables</name><rename>titulados_contactables</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>muestra_teorica</name><rename>muestra_teorica</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>muestra_realizada</name><rename>muestra_realizada</rename><type>Integer</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>error_muestral</name><rename>error_muestral</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>pct_mujeres</name><rename>pct_mujeres</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>pct_hombres</name><rename>pct_hombres</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>meses_primer_empleo</name><rename>meses_primer_empleo</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>pct_empleo_o_estudios</name><rename>pct_empleo_o_estudios</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>pct_recomendaria</name><rename>pct_recomendaria</rename><type>Number</type><length>-2</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol>.</decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Rechazos de conversión</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/informe_ua_conversion</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>704</xloc><yloc>432</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Copiar los grados</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Total publicado por la UA</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>titulados_contactables</name><rename>total_contactables</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>muestra_teorica</name><rename>total_muestra_teorica</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>muestra_realizada</name><rename>total_muestra_realizada</rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Fila del total de la UA?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Total publicado por la UA</send_true_to>
+    <send_false_to>Copiar los grados</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>codigo_plan</leftvalue><function>IS NULL</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>864</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Sumar los grados</name>
+    <type>GroupBy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <all_rows>N</all_rows>
+    <ignore_aggregate>N</ignore_aggregate>
+    <field_ignore/>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>grp</prefix>
+    <add_linenr>N</add_linenr>
+    <linenr_fieldname/>
+    <give_back_row>N</give_back_row>
+    <group></group>
+    <fields><field><aggregate>suma_contactables</aggregate><subject>titulados_contactables</subject><type>SUM</type><valuefield/></field><field><aggregate>suma_muestra_teorica</aggregate><subject>muestra_teorica</subject><type>SUM</type><valuefield/></field><field><aggregate>suma_muestra_realizada</aggregate><subject>muestra_realizada</subject><type>SUM</type><valuefield/></field><field><aggregate>n_grados</aggregate><subject>codigo_plan</subject><type>COUNT_ALL</type><valuefield/></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1024</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Juntar con el total publicado</name>
+    <type>JoinRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <cache_size>500</cache_size>
+    <main>Sumar los grados</main>
+    <compare><condition><negated>N</negated><leftvalue/><function>=</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Diferencias con el total</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>dif_contactables</field_name><calc_type>SUBTRACT</calc_type><field_a>total_contactables</field_a><field_b>suma_contactables</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>0</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dif_muestra_teorica</field_name><calc_type>SUBTRACT</calc_type><field_a>total_muestra_teorica</field_a><field_b>suma_muestra_teorica</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>0</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <calculation><field_name>dif_muestra_realizada</field_name><calc_type>SUBTRACT</calc_type><field_a>total_muestra_realizada</field_a><field_b>suma_muestra_realizada</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>0</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Cuadra</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>resultado</name><type>String</type><format/><currency/><decimal/><group/><nullif>Cuadra con el total publicado</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>448</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>No cuadra</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>resultado</name><type>String</type><format/><currency/><decimal/><group/><nullif>NO cuadra: revisar la extracción del PDF</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>448</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Cuadran las sumas?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Cuadra</send_true_to>
+    <send_false_to>No cuadra</send_false_to>
+    <compare><condition><negated>N</negated><conditions><condition><negated>N</negated><leftvalue>dif_contactables</leftvalue><function>=</function><rightvalue/><value><name>constant</name><type>Number</type><text>0</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition><condition><operator>AND</operator><negated>N</negated><leftvalue>dif_muestra_teorica</leftvalue><function>=</function><rightvalue/><value><name>constant</name><type>Number</type><text>0</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition><condition><operator>AND</operator><negated>N</negated><leftvalue>dif_muestra_realizada</leftvalue><function>=</function><rightvalue/><value><name>constant</name><type>Number</type><text>0</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></conditions></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Control de totales</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/revision/control_totales_informe_ua</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>336</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Edición y promociones encuestadas</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>edicion</name><type>Integer</type><format/><currency/><decimal/><group/><nullif>2025</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>promocion_desde</name><type>String</type><format/><currency/><decimal/><group/><nullif>2021-2022</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>promocion_hasta</name><type>String</type><format/><currency/><decimal/><group/><nullif>2023-2024</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave del grado en mayúsculas</name>
+    <type>StringOperations</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><in_stream_name>grado</in_stream_name><out_stream_name>grado_clave</out_stream_name><trim_type>both</trim_type>
+        <lower_upper>upper</lower_upper><padding_type>none</padding_type><pad_char/><pad_len/><init_cap>no</init_cap>
+        <mask_xml>none</mask_xml><digits>none</digits><remove_special_characters>none</remove_special_characters></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave del grado sin tildes</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÁÀÂÄ]</replace_string>
+        <replace_by_string>A</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÉÈÊË]</replace_string>
+        <replace_by_string>E</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÍÌÎÏ]</replace_string>
+        <replace_by_string>I</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÓÒÔÖ]</replace_string>
+        <replace_by_string>O</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÚÙÛÜ]</replace_string>
+        <replace_by_string>U</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>Ñ</replace_string>
+        <replace_by_string>N</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>Ç</replace_string>
+        <replace_by_string>C</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave del grado sin siglas ni signos</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*\([^)]*\)</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^(PCEO|DOBLE GRADO EN)\s+</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\bGRADO EN\b</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[^A-Z0-9]+</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\bY\b</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s{2,}</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>grado_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s+|\s+$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Titulaciones de la UA en QEDU</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <sql>SELECT cod_titulacion, titulacion
+FROM stg_qedu_titulacion
+WHERE universidad = 'Universidad de Alicante'
+ORDER BY cod_titulacion</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1184</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave QEDU en mayúsculas</name>
+    <type>StringOperations</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><in_stream_name>titulacion</in_stream_name><out_stream_name>qedu_clave</out_stream_name><trim_type>both</trim_type>
+        <lower_upper>upper</lower_upper><padding_type>none</padding_type><pad_char/><pad_len/><init_cap>no</init_cap>
+        <mask_xml>none</mask_xml><digits>none</digits><remove_special_characters>none</remove_special_characters></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1344</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave QEDU sin tildes</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÁÀÂÄ]</replace_string>
+        <replace_by_string>A</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÉÈÊË]</replace_string>
+        <replace_by_string>E</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÍÌÎÏ]</replace_string>
+        <replace_by_string>I</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÓÒÔÖ]</replace_string>
+        <replace_by_string>O</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[ÚÙÛÜ]</replace_string>
+        <replace_by_string>U</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>Ñ</replace_string>
+        <replace_by_string>N</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>Ç</replace_string>
+        <replace_by_string>C</replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1504</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave QEDU sin siglas ni signos</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*\([^)]*\)</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^(PCEO|DOBLE GRADO EN)\s+</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\bGRADO EN\b</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>[^A-Z0-9]+</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\bY\b</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s{2,}</replace_string>
+        <replace_by_string> </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>qedu_clave</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s+|\s+$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1664</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Titulación de QEDU más parecida (Jaro-Winkler)</name>
+    <type>FuzzyMatch</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <from>Clave QEDU sin siglas ni signos</from>
+    <lookupfield>qedu_clave</lookupfield>
+    <mainstreamfield>grado_clave</mainstreamfield>
+    <outputmatchfield>candidato</outputmatchfield>
+    <outputvaluefield>similitud</outputvaluefield>
+    <caseSensitive>N</caseSensitive>
+    <closervalue>Y</closervalue>
+    <minimalValue>0</minimalValue>
+    <maximalValue>1</maximalValue>
+    <separator>,</separator>
+    <algorithm>jarowinkler</algorithm>
+    <lookup></lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>560</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Coincide tras normalizar</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1984</xloc><yloc>688</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos de la propuesta</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>codigo_plan</name><rename>codigo_plan_ua</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>grado</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>grado_clave</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>candidato</name><rename>candidato_propuesto</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>similitud</name><rename>similitud_jaro_winkler</rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+      <meta><name>grado</name><rename>grado</rename><type>String</type><length>-1</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>grado_clave</name><rename>grado_clave</rename><type>String</type><length>-1</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+      <meta><name>candidato_propuesto</name><rename>candidato_propuesto</rename><type>String</type><length>-1</length><precision>-2</precision>
+        <conversion_mask/><date_format_lenient>false</date_format_lenient><date_format_locale/><date_format_timezone/>
+        <lenient_string_to_number>false</lenient_string_to_number><encoding/>
+        <decimal_symbol></decimal_symbol><grouping_symbol></grouping_symbol><currency_symbol/><storage_type/></meta>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2144</xloc><yloc>560</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Similitud menor que 1?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Campos de la propuesta</send_true_to>
+    <send_false_to>Coincide tras normalizar</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>similitud</leftvalue><function>&lt;</function><rightvalue/><value><name>constant</name><type>Number</type><text>1</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1984</xloc><yloc>560</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Propuestas para revisar</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/revision/propuestas_grados_ua</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2304</xloc><yloc>560</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Equivalencias de grados revisadas</name>
+    <type>TextFileInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames>N</accept_filenames>
+    <passing_through_fields>N</passing_through_fields>
+    <accept_field/><accept_stepname/>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_breaks>N</enclosure_breaks>
+    <escapechar/>
+    <header>Y</header>
+    <nr_headerlines>1</nr_headerlines>
+    <footer>N</footer><nr_footerlines>1</nr_footerlines>
+    <line_wrapped>N</line_wrapped><nr_wraps>1</nr_wraps>
+    <layout_paged>N</layout_paged><nr_lines_per_page>80</nr_lines_per_page><nr_lines_doc_header>0</nr_lines_doc_header>
+    <noempty>Y</noempty>
+    <include>N</include>
+    <include_field/>
+    <rownum>N</rownum><rownumByFile>N</rownumByFile><rownum_field/>
+    <format>mixed</format>
+    <encoding>UTF-8</encoding>
+    <length/>
+    <add_to_result_filenames>Y</add_to_result_filenames>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/reference</name>
+      <filemask>equivalencias_grados_ua_qedu\.csv</filemask>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
+      <type>CSV</type>
+      <compression>None</compression>
+    </file>
+    <filters></filters>
+    <fields>
+      <field><name>codigo_plan_ua</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>grado_clave_origen</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>grado_clave_destino</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>candidato_propuesto</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>similitud_jaro_winkler</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>decision</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+      <field><name>motivo</name><type>String</type><format/><currency/><decimal/><group/><nullif/><ifnull/>
+        <position>-1</position><length>-1</length><precision>-1</precision><trim_type>none</trim_type><repeat>N</repeat></field>
+    </fields>
+    <limit>0</limit>
+    <error_ignored>N</error_ignored>
+    <skip_bad_files>N</skip_bad_files>
+    <file_error_field/><file_error_message_field/>
+    <error_line_skipped>N</error_line_skipped>
+    <error_count_field/><error_fields_field/><error_text_field/>
+    <bad_line_files_destination_directory/><bad_line_files_extension>warning</bad_line_files_extension>
+    <error_line_files_destination_directory/><error_line_files_extension>error</error_line_files_extension>
+    <line_number_files_destination_directory/><line_number_files_extension>line</line_number_files_extension>
+    <date_format_lenient>Y</date_format_lenient>
+    <date_format_locale>es_ES</date_format_locale>
+    <shortFileFieldName>fichero_referencia</shortFileFieldName><pathFieldName/><hiddenFieldName/><lastModificationTimeFieldName/>
+    <uriNameFieldName/><rootUriNameFieldName/><extensionFieldName/><sizeFieldName/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>32</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Aplicar la tabla de referencia</name>
+    <type>StreamLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <from>Equivalencias de grados revisadas</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>N</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup><key><name>grado_clave</name><field>grado_clave_origen</field></key><value><name>grado_clave_destino</name><rename>grado_clave_equivalente</rename><default/><type>String</type></value><value><name>decision</name><rename>decision_revision</rename><default/><type>String</type></value></lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1824</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Clave final del grado</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>grado_clave_final</field_name><calc_type>NVL</calc_type><field_a>grado_clave_equivalente</field_a><field_b>grado_clave</field_b>
+      <field_c/><value_type>String</value_type><value_length>-1</value_length><value_precision>-1</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>1984</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Código de la titulación en QEDU</name>
+    <type>StreamLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <from>Clave QEDU sin siglas ni signos</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>N</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup><key><name>grado_clave_final</name><field>qedu_clave</field></key><value><name>cod_titulacion</name><rename>cod_titulacion_qedu</rename><default/><type>String</type></value></lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2144</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Suma de mujeres y hombres</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+
+    <calculation><field_name>suma_sexo</field_name><calc_type>ADD</calc_type><field_a>pct_mujeres</field_a><field_b>pct_hombres</field_b>
+      <field_c/><value_type>Number</value_type><value_length>-1</value_length><value_precision>1</value_precision>
+      <remove>N</remove><conversion_mask/><decimal_symbol>.</decimal_symbol><grouping_symbol/><currency_symbol/></calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2464</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Grado sin pareja en QEDU</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/revision/grados_ua_sin_pareja_qedu</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2304</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Tiene pareja en QEDU?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Suma de mujeres y hombres</send_true_to>
+    <send_false_to>Grado sin pareja en QEDU</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>cod_titulacion_qedu</leftvalue><function>IS NOT NULL</function><rightvalue/></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2304</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila incoherente</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/informe_ua_incoherente</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2624</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Poco fiable: error &gt; 10 %</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>es_poco_fiable</name><type>Boolean</type><format/><currency/><decimal/><group/><nullif>Y</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>motivo_poco_fiable</name><type>String</type><format/><currency/><decimal/><group/><nullif>Error muestral por encima del 10 %</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2784</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fiable</name>
+    <type>Constant</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields><field><name>es_poco_fiable</name><type>Boolean</type><format/><currency/><decimal/><group/><nullif>N</nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field><field><name>motivo_poco_fiable</name><type>String</type><format/><currency/><decimal/><group/><nullif></nullif>
+        <length>-1</length><precision>-1</precision><set_empty_string>N</set_empty_string></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2944</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Error muestral por encima del 10 %?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Poco fiable: error &gt; 10 %</send_true_to>
+    <send_false_to>Fiable</send_false_to>
+    <compare><condition><negated>N</negated><leftvalue>error_muestral</leftvalue><function>&gt;</function><rightvalue/><value><name>constant</name><type>Number</type><text>10</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2784</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>¿Mujeres + hombres = 100 y muestra &lt;= titulados?</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>¿Error muestral por encima del 10 %?</send_true_to>
+    <send_false_to>Fila incoherente</send_false_to>
+    <compare><condition><negated>N</negated><conditions><condition><negated>N</negated><leftvalue>suma_sexo</leftvalue><function>&gt;=</function><rightvalue/><value><name>constant</name><type>Number</type><text>99.8</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition><condition><operator>AND</operator><negated>N</negated><leftvalue>suma_sexo</leftvalue><function>&lt;=</function><rightvalue/><value><name>constant</name><type>Number</type><text>100.2</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask/></value></condition><condition><operator>AND</operator><negated>N</negated><leftvalue>muestra_realizada</leftvalue><function>&lt;=</function><rightvalue>titulados_contactables</rightvalue></condition></conditions></condition></compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>2624</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Campos de staging</name>
+    <type>SelectValues</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field><name>fichero</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>edicion</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>promocion_desde</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>promocion_hasta</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>centro</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>codigo_plan</name><rename>codigo_plan_ua</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>grado</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>grado_clave_final</name><rename>grado_clave</rename><length>-2</length><precision>-2</precision></field>
+      <field><name>cod_titulacion_qedu</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>titulados_contactables</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>muestra_teorica</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>muestra_realizada</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>error_muestral</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>pct_mujeres</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>pct_hombres</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>meses_primer_empleo</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>pct_empleo_o_estudios</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>pct_recomendaria</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>es_poco_fiable</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <field><name>motivo_poco_fiable</name><rename></rename><length>-2</length><precision>-2</precision></field>
+      <select_unspecified>N</select_unspecified>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3104</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Un grado por código de plan</name>
+    <type>UniqueRowsByHashSet</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <store_values>Y</store_values>
+    <reject_duplicate_row>Y</reject_duplicate_row>
+    <error_description>Fila duplicada</error_description>
+    <fields><field><name>codigo_plan_ua</name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3264</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Validar reglas del dominio</name>
+    <type>Validator</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <validate_all>Y</validate_all>
+    <concat_errors>Y</concat_errors>
+    <concat_separator>|</concat_separator>
+    <validator_field><name>codigo_plan_ua</name><validation_name>Código de plan con formato C000</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>String</data_type><data_type_verified>N</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value></min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression>^C\d{3}$</regular_expression><regular_expression_not_allowed/>
+      <error_code>CODIGO_PLAN_UA</error_code><error_description>Código de plan con formato C000</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>grado</name><validation_name>Grado con nombre</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>String</data_type><data_type_verified>N</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value></min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression>^\S.*</regular_expression><regular_expression_not_allowed/>
+      <error_code>GRADO</error_code><error_description>Grado con nombre</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>titulados_contactables</name><validation_name>Titulados contactables: al menos 1</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Integer</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value>1</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>TITULADOS_CONTACTABLES</error_code><error_description>Titulados contactables: al menos 1</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>muestra_realizada</name><validation_name>Muestra realizada: al menos 1</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Integer</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value></max_value><min_value>1</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>MUESTRA_REALIZADA</error_code><error_description>Muestra realizada: al menos 1</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>error_muestral</name><validation_name>Error muestral entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>ERROR_MUESTRAL</error_code><error_description>Error muestral entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>pct_mujeres</name><validation_name>Porcentaje entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>PCT_MUJERES</error_code><error_description>Porcentaje entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>pct_hombres</name><validation_name>Porcentaje entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>PCT_HOMBRES</error_code><error_description>Porcentaje entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>pct_empleo_o_estudios</name><validation_name>Porcentaje entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>PCT_EMPLEO_O_ESTUDIOS</error_code><error_description>Porcentaje entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>pct_recomendaria</name><validation_name>Porcentaje entre 0 y 100</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>100</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>PCT_RECOMENDARIA</error_code><error_description>Porcentaje entre 0 y 100</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <validator_field><name>meses_primer_empleo</name><validation_name>Meses hasta el primer empleo entre 0 y 48 (encuesta a 4 años como mucho)</validation_name>
+      <max_length>-1</max_length><min_length>-1</min_length><null_allowed>N</null_allowed>
+      <only_null_allowed>N</only_null_allowed><only_numeric_allowed>N</only_numeric_allowed>
+      <data_type>Number</data_type><data_type_verified>Y</data_type_verified>
+      <conversion_mask/><decimal_symbol/><grouping_symbol/>
+      <max_value>48</max_value><min_value>0</min_value>
+      <start_string/><end_string/><start_string_not_allowed/><end_string_not_allowed/>
+      <regular_expression></regular_expression><regular_expression_not_allowed/>
+      <error_code>MESES_PRIMER_EMPLEO</error_code><error_description>Meses hasta el primer empleo entre 0 y 48 (encuesta a 4 años como mucho)</error_description>
+      <is_sourcing_values>N</is_sourcing_values><sourcing_step/><sourcing_field/>
+      <allowed_value></allowed_value></validator_field>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3424</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>stg_ua_encuesta</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>staging_empleo</connection>
+    <schema/>
+    <table>stg_ua_encuesta</table>
+    <commit>5000</commit>
+    <truncate>Y</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled><partitioning_field/><partitioning_daily>N</partitioning_daily><partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field><tablename_field/><tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys><return_field/>
+    <fields><field><column_name>fichero</column_name><stream_name>fichero</stream_name></field><field><column_name>edicion</column_name><stream_name>edicion</stream_name></field><field><column_name>promocion_desde</column_name><stream_name>promocion_desde</stream_name></field><field><column_name>promocion_hasta</column_name><stream_name>promocion_hasta</stream_name></field><field><column_name>centro</column_name><stream_name>centro</stream_name></field><field><column_name>codigo_plan_ua</column_name><stream_name>codigo_plan_ua</stream_name></field><field><column_name>grado</column_name><stream_name>grado</stream_name></field><field><column_name>grado_clave</column_name><stream_name>grado_clave</stream_name></field><field><column_name>cod_titulacion_qedu</column_name><stream_name>cod_titulacion_qedu</stream_name></field><field><column_name>titulados_contactables</column_name><stream_name>titulados_contactables</stream_name></field><field><column_name>muestra_teorica</column_name><stream_name>muestra_teorica</stream_name></field><field><column_name>muestra_realizada</column_name><stream_name>muestra_realizada</stream_name></field><field><column_name>error_muestral</column_name><stream_name>error_muestral</stream_name></field><field><column_name>pct_mujeres</column_name><stream_name>pct_mujeres</stream_name></field><field><column_name>pct_hombres</column_name><stream_name>pct_hombres</stream_name></field><field><column_name>meses_primer_empleo</column_name><stream_name>meses_primer_empleo</stream_name></field><field><column_name>pct_empleo_o_estudios</column_name><stream_name>pct_empleo_o_estudios</stream_name></field><field><column_name>pct_recomendaria</column_name><stream_name>pct_recomendaria</stream_name></field><field><column_name>es_poco_fiable</column_name><stream_name>es_poco_fiable</stream_name></field><field><column_name>motivo_poco_fiable</column_name><stream_name>motivo_poco_fiable</stream_name></field></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3584</xloc><yloc>176</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Código de plan repetido: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3264</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Código de plan repetido</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/informe_ua_duplicados</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3264</xloc><yloc>416</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila que no cumple las reglas: mensaje en una línea</name>
+    <type>ReplaceString</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <fields>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>\s*[\r\n]+\s*</replace_string>
+        <replace_by_string> | </replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+      <field>
+        <in_stream_name>descripcion_error</in_stream_name>
+        <out_stream_name></out_stream_name>
+        <use_regex>yes</use_regex>
+        <replace_string>^\s*\|\s*|\s*\|\s*$</replace_string>
+        <replace_by_string></replace_by_string>
+        <set_empty_string>N</set_empty_string>
+        <replace_field_by_string/>
+        <whole_word>no</whole_word>
+        <case_sensitive>yes</case_sensitive>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3424</xloc><yloc>320</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Fila que no cumple las reglas</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Transformation.Filename.Directory}/../data/processed/rechazos/informe_ua_no_valida</name>
+      <is_command>N</is_command><servlet_output>N</servlet_output><do_not_open_new_file_init>Y</do_not_open_new_file_init>
+      <extention>csv</extention><append>N</append><split>N</split><haspartno>N</haspartno>
+      <add_date>N</add_date><add_time>N</add_time><SpecifyFormat>N</SpecifyFormat><date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames><pad>N</pad><fast_dump>N</fast_dump><splitevery>0</splitevery>
+    </file>
+    <fields></fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>3424</xloc><yloc>416</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling>
+    <error>
+      <source_step>Convertir a número</source_step>
+      <target_step>Rechazos de conversión: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+    <error>
+      <source_step>Un grado por código de plan</source_step>
+      <target_step>Código de plan repetido: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+    <error>
+      <source_step>Validar reglas del dominio</source_step>
+      <target_step>Fila que no cumple las reglas: mensaje en una línea</target_step>
+      <is_enabled>Y</is_enabled>
+      <nr_valuename>nr_errores</nr_valuename>
+      <descriptions_valuename>descripcion_error</descriptions_valuename>
+      <fields_valuename>campos_error</fields_valuename>
+      <codes_valuename>codigo_error</codes_valuename>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
+  </step_error_handling>
+</transformation>

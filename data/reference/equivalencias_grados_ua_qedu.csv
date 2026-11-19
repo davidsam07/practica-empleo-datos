@@ -1,0 +1,6 @@
+codigo_plan_ua;grado_clave_origen;grado_clave_destino;candidato_propuesto;similitud_jaro_winkler;decision;motivo
+C008;ESPANOL LENGUA LITERATURA;ESPANOL LENGUA LITERATURAS;ESPANOL LENGUA LITERATURAS;0.992;mismo grado;QEDU escribe Literaturas en plural
+C110;DERECHO ADE;DERECHO ADMINISTRACION DIRECCION DE EMPRESAS;DERECHO;0.927;mismo grado, otro candidato;ADE es la sigla de Administración y Dirección de Empresas. El candidato con más puntuación es el grado simple de Derecho, no el doble grado
+C160;TURISMO ADE;TURISMO ADMINISTRACION DIRECCION DE EMPRESAS;TURISMO;0.927;mismo grado, otro candidato;ADE es la sigla de Administración y Dirección de Empresas. El candidato con más puntuación es el grado simple de Turismo, no el doble grado
+C161;ING INFORMATICA ADMIN DIRECCION DE EMPRESAS;INGENIERIA INFORMATICA ADMINISTRACION DIRECCION DE EMPRESAS;INGENIERIA INFORMATICA ADMINISTRACION DIRECCION DE EMPRESAS;0.850;mismo grado;El informe abrevia Ingeniería y Administración
+C203;INGENIERIA EN INFORMATICA;INGENIERIA INFORMATICA;INGENIERIA INFORMATICA;0.967;mismo grado;El informe añade la preposición en

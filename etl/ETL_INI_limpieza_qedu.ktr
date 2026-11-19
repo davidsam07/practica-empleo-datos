@@ -93,39 +93,6 @@ La oferta conserva una fila por centro; la titulación (futura dim_estudio) solo
     <hop><from>Convertir a número</from><to>Rechazos de conversión: mensaje en una línea</to><enabled>Y</enabled></hop>
   </order>
   <step>
-    <name>Preparar staging</name>
-    <type>ExecSQL</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning><method>none</method><schema_name/></partitioning>
-    <connection>staging_empleo</connection>
-    <execute_each_row>N</execute_each_row>
-    <single_statement>N</single_statement>
-    <replace_variables>N</replace_variables>
-    <quoteString>N</quoteString>
-    <sql>CREATE TABLE IF NOT EXISTS stg_qedu_oferta (
-  fichero VARCHAR(255), cod_titulacion VARCHAR(10) NOT NULL, titulacion VARCHAR(250) NOT NULL, nivel VARCHAR(10),
-  universidad VARCHAR(150), cod_centro VARCHAR(10) NOT NULL, centro VARCHAR(200), provincia VARCHAR(60),
-  curso_oferta CHAR(9), ambito VARCHAR(20), nota_corte DECIMAL(5,3), nota_corte_provisional DECIMAL(5,3),
-  nota_admision DECIMAL(5,3), plazas INT, creditos DECIMAL(5,1), precio_credito DECIMAL(6,2), modalidad VARCHAR(30),
-  tasa_afiliacion_media DECIMAL(5,2), base_media_cotizacion DECIMAL(9,2), pct_indefinidos DECIMAL(5,2),
-  pct_autonomos DECIMAL(5,2), pct_cotizacion_universitaria DECIMAL(5,2),
-  PRIMARY KEY (cod_titulacion, cod_centro, curso_oferta));
-CREATE TABLE IF NOT EXISTS stg_qedu_titulacion (
-  cod_titulacion VARCHAR(10) PRIMARY KEY, titulacion VARCHAR(250) NOT NULL, nivel VARCHAR(10), universidad VARCHAR(150), ambito VARCHAR(20));
-TRUNCATE TABLE stg_qedu_oferta;
-TRUNCATE TABLE stg_qedu_titulacion;</sql>
-    <set_params>N</set_params>
-    <insert_field/><update_field/><delete_field/><read_field/>
-    <arguments></arguments>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps><input></input><output></output></remotesteps>
-    <GUI><xloc>64</xloc><yloc>48</yloc><draw>Y</draw></GUI>
-  </step>
-  <step>
     <name>Leer CSV de QEDU</name>
     <type>TextFileInput</type>
     <description/>
@@ -807,7 +774,7 @@ TRUNCATE TABLE stg_qedu_titulacion;</sql>
     <schema/>
     <table>stg_qedu_oferta</table>
     <commit>5000</commit>
-    <truncate>N</truncate>
+    <truncate>Y</truncate>
     <ignore_errors>N</ignore_errors>
     <use_batch>Y</use_batch>
     <specify_fields>Y</specify_fields>
@@ -870,7 +837,7 @@ TRUNCATE TABLE stg_qedu_titulacion;</sql>
     <schema/>
     <table>stg_qedu_titulacion</table>
     <commit>5000</commit>
-    <truncate>N</truncate>
+    <truncate>Y</truncate>
     <ignore_errors>N</ignore_errors>
     <use_batch>Y</use_batch>
     <specify_fields>Y</specify_fields>

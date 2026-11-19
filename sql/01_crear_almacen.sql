@@ -14,7 +14,7 @@
 --
 -- Bases de datos:
 --   almacen_empleo : modelo dimensional, auditoría y vistas
---   staging_empleo : tablas de aterrizaje de Pentaho (las crea el ETL)
+--   staging_empleo : tablas de aterrizaje de Pentaho (las crea sql/05_staging.sql)
 --
 -- El script se puede volver a ejecutar: borra las tablas y las crea de nuevo.
 -- =====================================================================
@@ -40,7 +40,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE ctl_etl_ejecucion (
     id_ejecucion     INT UNSIGNED NOT NULL AUTO_INCREMENT,
     proceso          VARCHAR(80)  NOT NULL COMMENT 'Transformación o trabajo de Pentaho (ETL_INI_..., JOB_INI_...)',
-    fuente           ENUM('QEDU', 'UNIVbase', 'EDUCAbase', 'Informe UA', 'Wikidata', 'Referencia') NOT NULL,
+    fuente           ENUM('QEDU', 'UNIVbase', 'EDUCAbase', 'Informe UA', 'Wikidata', 'Referencia', 'Varias') NOT NULL,
     fichero_origen   VARCHAR(255),
     inicio           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fin              DATETIME,
@@ -161,7 +161,6 @@ CREATE TABLE dim_estudio (
     nivel_jerarquia     ENUM('Titulación', 'Ámbito', 'Ciclo', 'Familia profesional', 'Campo ISCED-F', 'Todos') NOT NULL,
     clave_origen        VARCHAR(120) NOT NULL COMMENT 'Código RUCT de la titulación o nombre normalizado del miembro',
     nombre              VARCHAR(200) NOT NULL,
-    codigo_plan_ua      VARCHAR(10)  COMMENT 'Código del plan en el informe de la UA (C203)',
     codigo_ambito_qedu  VARCHAR(10)  COMMENT 'Código de ámbito que usa QEDU (480)',
     familia             VARCHAR(100) COMMENT 'Familia profesional del ciclo',
     campo_isced_codigo  CHAR(2)      COMMENT 'Campo amplio ISCED-F 2013 (06)',
@@ -440,11 +439,15 @@ CREATE TABLE hecho_titulacion (
 ) ENGINE = InnoDB COMMENT = 'Oferta y empleo de cada titulación según QEDU';
 
 -- ---------------------------------------------------------------------
--- ENCUESTA DE INSERCIÓN DE LA UA. Grano: grado de la UA x edición.
+-- ENCUESTA DE INSERCIÓN DE LA UA. Grano: plan de estudios de la UA x edición.
+-- Un mismo grado puede tener dos planes (Relaciones Laborales en Alicante, C104,
+-- y en Elda, C404): el código de plan es una dimensión degenerada.
 -- ---------------------------------------------------------------------
 CREATE TABLE hecho_encuesta_ua (
     id_estudio              SMALLINT UNSIGNED NOT NULL,
     edicion                 SMALLINT NOT NULL COMMENT 'Año de la encuesta (dimensión degenerada)',
+    codigo_plan_ua          CHAR(4)  NOT NULL COMMENT 'Código del plan en el informe de la UA (C203); dimensión degenerada',
+    nombre_centro           VARCHAR(120) COMMENT 'Centro según el informe; nulo si no lo indica',
     id_universidad          SMALLINT UNSIGNED NOT NULL,
     id_promocion_desde      SMALLINT UNSIGNED NOT NULL COMMENT 'Rol de dim_curso: primera promoción encuestada',
     id_promocion_hasta      SMALLINT UNSIGNED NOT NULL COMMENT 'Rol de dim_curso: última promoción encuestada',
@@ -461,7 +464,7 @@ CREATE TABLE hecho_encuesta_ua (
     pct_recomendaria        DECIMAL(5, 2),
     es_poco_fiable          BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Error muestral alto; lo marca el ETL',
     id_ejecucion            INT UNSIGNED NOT NULL,
-    PRIMARY KEY (id_estudio, edicion),
+    PRIMARY KEY (id_estudio, edicion, codigo_plan_ua),
     KEY ix_heu_universidad (id_universidad),
     KEY ix_heu_desde (id_promocion_desde),
     KEY ix_heu_hasta (id_promocion_hasta),

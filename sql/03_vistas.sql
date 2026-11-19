@@ -55,7 +55,8 @@ LEFT JOIN LATERAL (
 -- P2 / CU3: meses hasta el primer empleo por grado de la UA, con su fiabilidad
 CREATE OR REPLACE VIEW v_primer_empleo_ua AS
 SELECT e.nombre AS grado,
-       e.codigo_plan_ua,
+       f.codigo_plan_ua,
+       f.nombre_centro,
        f.edicion,
        CONCAT(cd.curso, ' a ', ch.curso) AS promociones,
        f.meses_primer_empleo,

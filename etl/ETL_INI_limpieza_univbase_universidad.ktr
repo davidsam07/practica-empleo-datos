@@ -91,32 +91,6 @@ Valores faltantes: casillas vacías por secreto estadístico. Errores: 24.147,35
     <hop><from>Sin filas duplicadas</from><to>Fila duplicada: mensaje en una línea</to><enabled>Y</enabled></hop>
   </order>
   <step>
-    <name>Preparar staging</name>
-    <type>ExecSQL</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning><method>none</method><schema_name/></partitioning>
-    <connection>staging_empleo</connection>
-    <execute_each_row>N</execute_each_row>
-    <single_statement>N</single_statement>
-    <replace_variables>N</replace_variables>
-    <quoteString>N</quoteString>
-    <sql>CREATE TABLE IF NOT EXISTS stg_univbase_universidad (
-  fichero VARCHAR(255), universidad VARCHAR(120) NOT NULL, ambito VARCHAR(120) NOT NULL, momento TINYINT NOT NULL,
-  sexo CHAR(1) NOT NULL, promocion CHAR(9) NOT NULL, indicador VARCHAR(50) NOT NULL, valor DECIMAL(12,2) NOT NULL,
-  PRIMARY KEY (universidad, ambito, momento, sexo, promocion, indicador));
-TRUNCATE TABLE stg_univbase_universidad;</sql>
-    <set_params>N</set_params>
-    <insert_field/><update_field/><delete_field/><read_field/>
-    <arguments></arguments>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps><input></input><output></output></remotesteps>
-    <GUI><xloc>64</xloc><yloc>32</yloc><draw>Y</draw></GUI>
-  </step>
-  <step>
     <name>Tasa de afiliación (gzip)</name>
     <type>TextFileInput</type>
     <description/>
@@ -487,7 +461,7 @@ TRUNCATE TABLE stg_univbase_universidad;</sql>
     <partitioning><method>none</method><schema_name/></partitioning>
     <field_to_use>indicador</field_to_use>
     <target_field>medida</target_field>
-    <non_match_default/>
+    <non_match_default></non_match_default>
     <fields><field><source_value>Tasa de afiliación</source_value><target_value>tasa_afiliacion</target_value></field><field><source_value>Tasa de afiliación (sin internacionales)</source_value><target_value>tasa_afiliacion_sin_internacionales</target_value></field><field><source_value>BCM Anual</source_value><target_value>base_media_cotizacion</target_value></field><field><source_value>% de Indefinidos</source_value><target_value>pct_indefinidos</target_value></field><field><source_value>% de Temporales</source_value><target_value>pct_temporales</target_value></field></fields>
     <attributes/>
     <cluster_schema/>
@@ -534,7 +508,7 @@ TRUNCATE TABLE stg_univbase_universidad;</sql>
     <partitioning><method>none</method><schema_name/></partitioning>
     <field_to_use>sexo</field_to_use>
     <target_field>sexo_codigo</target_field>
-    <non_match_default/>
+    <non_match_default></non_match_default>
     <fields><field><source_value>Ambos sexos</source_value><target_value>T</target_value></field><field><source_value>Mujeres</source_value><target_value>M</target_value></field><field><source_value>Hombres</source_value><target_value>H</target_value></field></fields>
     <attributes/>
     <cluster_schema/>
@@ -644,7 +618,7 @@ TRUNCATE TABLE stg_univbase_universidad;</sql>
     <schema/>
     <table>stg_univbase_universidad</table>
     <commit>5000</commit>
-    <truncate>N</truncate>
+    <truncate>Y</truncate>
     <ignore_errors>N</ignore_errors>
     <use_batch>Y</use_batch>
     <specify_fields>Y</specify_fields>

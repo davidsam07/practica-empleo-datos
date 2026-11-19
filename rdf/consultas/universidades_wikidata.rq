@@ -1,0 +1,15 @@
+# Enriquecimiento: universidades con su enlace a Wikidata (owl:sameAs), coordenadas y año de fundación
+PREFIX schema: <https://schema.org/>
+PREFIX owl:    <http://www.w3.org/2002/07/owl#>
+
+SELECT ?universidad ?wikidata ?latitud ?longitud ?fundacion (COUNT(DISTINCT ?prog) AS ?titulaciones)
+WHERE {
+    ?u a schema:CollegeOrUniversity ;
+       schema:name ?universidad ;
+       owl:sameAs ?wikidata ;
+       schema:geo [ schema:latitude ?latitud ; schema:longitude ?longitud ] .
+    OPTIONAL { ?u schema:foundingDate ?fundacion }
+    OPTIONAL { ?prog schema:provider ?u }
+}
+GROUP BY ?universidad ?wikidata ?latitud ?longitud ?fundacion
+ORDER BY ?universidad

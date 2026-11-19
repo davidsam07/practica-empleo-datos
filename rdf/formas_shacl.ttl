@@ -1,0 +1,67 @@
+# Reglas de calidad (SHACL) que deben cumplir las tripletas generadas por rdf/generar_rdf.py.
+# Las comprueba rdf/validar_rdf.py con pyshacl.
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix schema: <https://schema.org/> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix f:      <http://example.org/empleo/forma/> .
+
+f:Dataset a sh:NodeShape ;
+    sh:targetClass schema:Dataset ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ] ;
+    sh:property [ sh:path schema:isBasedOn ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:variableMeasured ; sh:minCount 1 ; sh:class schema:StatisticalVariable ] .
+
+f:Universidad a sh:NodeShape ;
+    sh:targetClass schema:CollegeOrUniversity ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path schema:geo ; sh:minCount 1 ; sh:maxCount 1 ; sh:node f:Coordenadas ] ;
+    sh:property [ sh:path owl:sameAs ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:pattern "^http://www.wikidata.org/entity/Q[0-9]+$" ;
+                  sh:message "Cada universidad debe enlazar con su entidad de Wikidata" ] .
+
+f:Coordenadas a sh:NodeShape ;
+    sh:class schema:GeoCoordinates ;
+    sh:property [ sh:path schema:latitude ; sh:minCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive -90 ; sh:maxInclusive 90 ] ;
+    sh:property [ sh:path schema:longitude ; sh:minCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive -180 ; sh:maxInclusive 180 ] .
+
+f:Centro a sh:NodeShape ;
+    sh:targetClass schema:EducationalOrganization ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ] ;
+    sh:property [ sh:path schema:parentOrganization ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:CollegeOrUniversity ] .
+
+f:Titulacion a sh:NodeShape ;
+    sh:targetClass schema:EducationalOccupationalProgram ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path schema:identifier ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{7}$" ;
+                  sh:message "El identificador es el código de 7 cifras de la titulación" ] ;
+    sh:property [ sh:path schema:provider ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:CollegeOrUniversity ] ;
+    sh:property [ sh:path schema:about ; sh:minCount 1 ; sh:maxCount 2 ; sh:class schema:DefinedTerm ;
+                  sh:message "Cada titulación pertenece a uno o dos ámbitos (dobles grados)" ] .
+
+f:Oferta a sh:NodeShape ;
+    sh:targetClass schema:Offer ;
+    sh:property [ sh:path schema:itemOffered ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:EducationalOccupationalProgram ] ;
+    sh:property [ sh:path schema:offeredBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:EducationalOrganization ] .
+
+f:Termino a sh:NodeShape ;
+    sh:targetClass schema:DefinedTerm ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ] ;
+    sh:property [ sh:path schema:inDefinedTermSet ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:DefinedTermSet ] ;
+    sh:property [ sh:path skos:broader ; sh:maxCount 1 ; sh:class schema:DefinedTerm ] .
+
+f:Observacion a sh:NodeShape ;
+    sh:targetClass schema:Observation ;
+    sh:property [ sh:path schema:observationAbout ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:variableMeasured ; sh:minCount 1 ; sh:maxCount 1 ; sh:class schema:StatisticalVariable ] ;
+    sh:property [ sh:path schema:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path schema:unitText ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Un porcentaje no puede pasar de 100" ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this <https://schema.org/unitText> "%" ;
+                      <https://schema.org/value> ?value .
+                FILTER (?value > 100)
+            }""" ] .

@@ -1,0 +1,19 @@
+# P1: titulaciones de la Universidad de Alicante con más empleo, su sueldo y su nota de corte
+PREFIX schema: <https://schema.org/>
+PREFIX var:    <http://example.org/empleo/variable/>
+PREFIX univ:   <http://example.org/empleo/universidad/>
+PREFIX voc:    <http://example.org/empleo/vocabulario/>
+
+SELECT ?titulacion ?tasa ?sueldo (MAX(?nota) AS ?nota_corte)
+WHERE {
+    ?prog a schema:EducationalOccupationalProgram ;
+          schema:name ?titulacion ;
+          schema:provider univ:001 .
+    ?o1 schema:observationAbout ?prog ; schema:variableMeasured var:tasa_afiliacion_media ; schema:value ?tasa .
+    OPTIONAL { ?o2 schema:observationAbout ?prog ; schema:variableMeasured var:base_media_cotizacion ; schema:value ?sueldo . }
+    OPTIONAL { ?oferta schema:itemOffered ?prog .
+               ?o3 schema:observationAbout ?oferta ; schema:variableMeasured var:nota_corte ; schema:value ?nota . }
+}
+GROUP BY ?titulacion ?tasa ?sueldo
+ORDER BY DESC(?tasa)
+LIMIT 10

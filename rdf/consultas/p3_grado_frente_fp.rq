@@ -1,0 +1,17 @@
+# P3: grado universitario frente a FP de grado superior en el mismo campo ISCED-F
+# (España, promoción 2019-2020, cuatro años después). El enlace es el vocabulario controlado:
+# el campo del grado y la familia de FP apuntan al mismo término ISCED-F con skos:broader.
+PREFIX schema: <https://schema.org/>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX var:    <http://example.org/empleo/variable/>
+PREFIX univ:   <http://example.org/empleo/universidad/>
+PREFIX voc:    <http://example.org/empleo/vocabulario/>
+
+SELECT ?campo ?tasa_grado ?familia_fp ?tasa_fp ((?tasa_grado - ?tasa_fp) AS ?diferencia)
+WHERE {
+    ?isced schema:inDefinedTermSet voc:isced-f-2013 ; schema:name ?campo .
+    ?og schema:observationAbout ?isced ; schema:variableMeasured var:tasa_afiliacion_media ; schema:value ?tasa_grado .
+    ?familia skos:broader ?isced ; schema:educationalLevel "FP grado superior"@es ; schema:name ?familia_fp .
+    ?of schema:observationAbout ?familia ; schema:variableMeasured var:tasa_afiliacion_media ; schema:value ?tasa_fp .
+}
+ORDER BY ?campo DESC(?tasa_fp)

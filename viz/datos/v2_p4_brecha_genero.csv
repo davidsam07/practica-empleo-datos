@@ -1,0 +1,34 @@
+nivel;estudio;es_total;campo_cod;tasa_mujeres;tasa_hombres;base_mujeres;base_hombres;brecha_tasa;brecha_sueldo
+Grado universitario;Total: todos los ámbitos;True;;78.44;78.15;31188.57;33611.65;-0.29;7.21
+Grado universitario;Educación;False;01;81.42;80.93;30434.23;31136.87;-0.49;2.26
+Grado universitario;Artes y humanidades;False;02;69.33;67.53;27717.8;29261.29;-1.8;5.27
+Grado universitario;Ciencias sociales y periodismo;False;03;75.64;74.18;28245.75;31264.86;-1.46;9.66
+Grado universitario;Negocios, administración y derecho;False;04;74.85;74.57;29957.6;33088.98;-0.28;9.46
+Grado universitario;Ciencias;False;05;77.89;78.05;28919.95;29636.33;0.16;2.42
+Grado universitario;Informática;False;06;88.52;88.82;37090.4;37605.23;0.3;1.37
+Grado universitario;Ingeniería, industria y construcción;False;07;82.8;84.56;33327.55;35801.03;1.76;6.91
+Grado universitario;Agricultura y veterinaria;False;08;73.74;84.56;28383.18;30802.43;10.82;7.85
+Grado universitario;Salud y servicios sociales;False;09;84.01;78.18;35817.7;37337.5;-5.83;4.07
+Grado universitario;Servicios;False;10;76.13;76.29;26579.53;29897.55;0.16;11.1
+FP de grado superior;Administración y Gestión;False;04;73.2;70.6;20884.0;21491.0;-2.6;2.82
+FP de grado superior;Agraria;False;08;64.2;70.9;21179.0;22421.0;6.7;5.54
+FP de grado superior;Artes Gráficas;False;02;73.2;69.2;20142.0;21717.0;-4.0;7.25
+FP de grado superior;Comercio y Marketing;False;04;73.3;73.2;21481.0;23654.0;-0.1;9.19
+FP de grado superior;Edificación y Obra Civil;False;07;69.1;65.9;22799.0;24710.0;-3.2;7.73
+FP de grado superior;Electricidad y Electrónica;False;07;71.5;75.4;26304.0;26997.0;3.9;2.57
+FP de grado superior;Fabricación Mecánica;False;07;74.4;80.5;27849.0;29258.0;6.1;4.82
+FP de grado superior;Hostelería y Turismo;False;10;72.9;72.3;21359.0;23190.0;-0.6;7.9
+FP de grado superior;Imagen Personal;False;10;72.8;69.2;18967.0;19397.0;-3.6;2.22
+FP de grado superior;Imagen y Sonido;False;02;66.3;65.5;20699.0;22296.0;-0.8;7.16
+FP de grado superior;Industrias Alimentarias;False;07;78.0;67.2;22556.0;23133.0;-10.8;2.49
+FP de grado superior;Informática y Comunicaciones;False;06;78.9;78.7;26509.0;26829.0;-0.2;1.19
+FP de grado superior;Instalación y Mantenimiento;False;07;67.4;78.1;29847.0;30257.0;10.7;1.36
+FP de grado superior;Marítimo-Pesquera;False;08;65.1;66.1;;29039.0;1.0;
+FP de grado superior;Química;False;07;74.6;73.9;27172.0;33626.0;-0.7;19.19
+FP de grado superior;Sanidad;False;09;71.8;68.0;19062.0;20791.0;-3.8;8.32
+FP de grado superior;Seguridad y Medio Ambiente;False;10;71.3;64.2;21363.0;27485.0;-7.1;22.27
+FP de grado superior;Serv. Sociocult. y a la Comunidad;False;09;75.6;74.3;17610.0;19444.0;-1.3;9.43
+FP de grado superior;Total: todas las familias;True;;73.5;73.6;19881.0;24585.0;0.1;19.13
+FP de grado superior;Transp. y Manten. de Vehículos;False;07;67.7;75.3;27084.0;25317.0;7.6;-6.98
+FP de grado superior;Act. Físicas y Deportivas;False;10;;74.9;;17885.0;;
+FP de grado superior;Energía y Agua;False;07;;72.1;;26912.0;;

@@ -1,0 +1,49 @@
+grado;etiqueta;plan;centro;promociones;meses;pct_empleo_o_estudios;pct_recomendaria;muestra;error;fiabilidad
+Grado en Administración y Dirección de Empresas;Administración y Dirección de Empresas;C152;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;4.4;86.1;78.9;79.0;10.0;Fiable
+Grado en Arquitectura Técnica;Arquitectura Técnica;C206;Escuela Politécnica Superior;2021-2022 a 2023-2024;2.8;93.8;83.9;32.0;12.0;Poco fiable (error muestral > 10 %)
+Grado en Biología;Biología;C054;Facultad de Ciencias;2021-2022 a 2023-2024;7.8;76.2;77.4;101.0;8.0;Fiable
+Grado en Ciencias de la Actividad Física y del Deporte;Ciencias de la Actividad Física y del Deporte;C256;Facultad de Educación;2021-2022 a 2023-2024;6.1;97.1;87.9;68.0;10.0;Fiable
+Grado en Ciencias del Mar;Ciencias del Mar;C055;Facultad de Ciencias;2021-2022 a 2023-2024;8.7;82.6;97.8;46.0;11.0;Poco fiable (error muestral > 10 %)
+Grado en Criminología;Criminología;C103;Facultad de Derecho;2021-2022 a 2023-2024;3.6;80.4;78.4;102.0;9.0;Fiable
+Grado en Derecho;Derecho;C102;Facultad de Derecho;2021-2022 a 2023-2024;8.2;80.2;81.7;111.0;8.0;Fiable
+Grado en Economía;Economía;C153;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;4.7;91.2;82.5;68.0;10.0;Fiable
+Grado en Enfermería;Enfermería;C351;Facultad de Ciencias de la Salud;2021-2022 a 2023-2024;1.1;91.9;99.0;111.0;8.0;Fiable
+Grado en Español: Lengua y Literaturas;Español: Lengua y Literaturas;C008;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;7.8;78.3;95.6;46.0;11.0;Poco fiable (error muestral > 10 %)
+Grado en Estudios Árabes e Islámicos;Estudios Árabes e Islámicos;C005;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;14.3;81.8;81.8;11.0;19.0;Poco fiable (error muestral > 10 %)
+Grado en Estudios Franceses;Estudios Franceses;C007;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;7.0;71.4;100.0;14.0;21.0;Poco fiable (error muestral > 10 %)
+Grado en Estudios Ingleses;Estudios Ingleses;C009;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;6.2;86.0;87.0;57.0;10.0;Fiable
+Grado en Filología Catalana;Filología Catalana;C006;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;8.5;77.5;100.0;40.0;10.0;Fiable
+Grado en Física;Física;C057;Facultad de Ciencias;2021-2022 a 2023-2024;6.7;88.5;78.0;52.0;10.0;Fiable
+Grado en Fundamentos de la Arquitectura;Fundamentos de la Arquitectura;C207;Escuela Politécnica Superior;2021-2022 a 2023-2024;5.3;95.5;72.5;44.0;11.0;Poco fiable (error muestral > 10 %)
+Grado en Gastronomía y Artes Culinarias;Gastronomía y Artes Culinarias;C058;Facultad de Ciencias;2021-2022 a 2023-2024;5.3;91.7;68.9;48.0;10.0;Fiable
+Grado en Geografía y Ordenación del Territorio;Geografía y Ordenación del Territorio;C001;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;5.4;93.3;86.7;15.0;19.0;Poco fiable (error muestral > 10 %)
+Grado en Geología;Geología;C051;Facultad de Ciencias;2021-2022 a 2023-2024;6.5;82.4;87.5;17.0;18.0;Poco fiable (error muestral > 10 %)
+Grado en Gestión y Administración Pública;Gestión y Administración Pública;C101;Facultad de Derecho;2021-2022 a 2023-2024;6.6;80.0;91.3;25.0;13.0;Poco fiable (error muestral > 10 %)
+Grado en Historia;Historia;C002;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;4.3;77.9;76.1;68.0;10.0;Fiable
+Grado en Humanidades;Humanidades;C003;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;3.3;76.9;92.3;13.0;22.0;Poco fiable (error muestral > 10 %)
+Grado en Ingeniería Biomédica;Ingeniería Biomédica;C210;Escuela Politécnica Superior;2021-2022 a 2023-2024;5.6;81.8;80.0;55.0;10.0;Fiable
+Grado en Ingeniería Civil;Ingeniería Civil;C208;Escuela Politécnica Superior;2021-2022 a 2023-2024;3.1;93.8;80.6;32.0;12.0;Poco fiable (error muestral > 10 %)
+Grado en Ingeniería en Sonido e Imagen en Telecomunicación;Ingeniería en Sonido e Imagen en Telecomunicación;C201;Escuela Politécnica Superior;2021-2022 a 2023-2024;5.2;93.2;81.4;44.0;10.0;Fiable
+Grado en Ingeniería Informática;Ingeniería Informática;C203;Escuela Politécnica Superior;2021-2022 a 2023-2024;1.9;96.6;83.5;88.0;9.0;Fiable
+Grado en Ingeniería Multimedia;Ingeniería Multimedia;C205;Escuela Politécnica Superior;2021-2022 a 2023-2024;3.6;84.5;91.4;71.0;10.0;Fiable
+Grado en Ingeniería Química;Ingeniería Química;C204;Escuela Politécnica Superior;2021-2022 a 2023-2024;3.9;80.0;92.5;40.0;12.0;Poco fiable (error muestral > 10 %)
+Grado en Ingeniería Robótica;Ingeniería Robótica;C211;Escuela Politécnica Superior;2021-2022 a 2023-2024;4.2;94.5;90.7;55.0;10.0;Fiable
+Grado en Maestro en Educación Infantil;Maestro en Educación Infantil;C252;Facultad de Educación;2021-2022 a 2023-2024;4.9;80.4;93.4;97.0;9.0;Fiable
+Grado en Maestro en Educación Primaria;Maestro en Educación Primaria;C254;Facultad de Educación;2021-2022 a 2023-2024;5.8;81.8;83.1;99.0;9.0;Fiable
+Grado en Marketing;Marketing;C156;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;4.6;87.9;48.1;33.0;13.0;Poco fiable (error muestral > 10 %)
+Grado en Matemáticas;Matemáticas;C052;Facultad de Ciencias;2021-2022 a 2023-2024;5.2;86.5;88.2;52.0;10.0;Fiable
+Grado en Nutrición Humana y Dietética;Nutrición Humana y Dietética;C353;Facultad de Ciencias de la Salud;2021-2022 a 2023-2024;7.2;83.6;80.0;73.0;9.0;Fiable
+Grado en Óptica y Optometría;Óptica y Optometría;C056;Facultad de Ciencias;2021-2022 a 2023-2024;1.9;95.6;86.4;45.0;11.0;Poco fiable (error muestral > 10 %)
+Grado en Publicidad y Relaciones Públicas;Publicidad y Relaciones Públicas;C154;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;4.9;80.9;69.9;115.0;8.0;Fiable
+Grado en Química;Química;C053;Facultad de Ciencias;2021-2022 a 2023-2024;5.1;71.1;84.1;45.0;11.0;Poco fiable (error muestral > 10 %)
+Grado en Relaciones Internacionales;Relaciones Internacionales;C105;Facultad de Derecho;2021-2022 a 2023-2024;7.3;71.0;67.2;62.0;10.0;Fiable
+Grado en Relaciones Laborales y Recursos Humanos;Relaciones Laborales y Recursos Humanos (Alicante);C104;Facultad de Derecho;2021-2022 a 2023-2024;3.9;84.8;83.9;66.0;10.0;Fiable
+Grado en Relaciones Laborales y Recursos Humanos;Relaciones Laborales y Recursos Humanos (Elda);C404;EURLE (ELDA);2021-2022 a 2023-2024;9.8;100.0;62.5;9.0;26.0;Poco fiable (error muestral > 10 %)
+Grado en Sociología;Sociología;C151;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;7.1;86.0;73.8;43.0;10.0;Fiable
+Grado en Trabajo Social;Trabajo Social;C155;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;5.3;81.9;94.5;94.0;9.0;Fiable
+Grado en Traducción e Interpretación;Traducción e Interpretación;C010;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;5.5;78.0;78.8;82.0;9.0;Fiable
+Grado en Turismo;Turismo;C004;Facultad de Filosofía y Letras;2021-2022 a 2023-2024;4.0;87.3;70.4;79.0;10.0;Fiable
+PCEO Grado en Derecho / Grado en Administración y dirección de empresas;Doble: Derecho + Administración y dirección de empresas;C110;Facultad de Derecho;2021-2022 a 2023-2024;5.6;95.4;77.8;65.0;9.0;Fiable
+PCEO Grado en Derecho/Grado en Criminología;Doble: Derecho + Criminología;C111;Facultad de Derecho;2021-2022 a 2023-2024;7.8;76.9;91.9;65.0;10.0;Fiable
+PCEO Grado en Ingeniería Informática / Grado en Administración y Dirección de Empresas;Doble: Ingeniería Informática + Administración y Dirección de Empresas;C161;;2021-2022 a 2023-2024;1.2;100.0;77.8;20.0;14.0;Poco fiable (error muestral > 10 %)
+PCEO Grado en Turismo / Grado en Administración y Dirección de Empresas;Doble: Turismo + Administración y Dirección de Empresas;C160;Facultad de Ciencias Económicas y Empresariales;2021-2022 a 2023-2024;5.2;97.1;77.1;35.0;13.0;Poco fiable (error muestral > 10 %)

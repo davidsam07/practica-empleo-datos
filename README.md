@@ -28,7 +28,7 @@ scripts/         extracción de datos y tablas de referencia (Python)
 sql/             scripts de creación del almacén de datos (MySQL 8.0)
 etl/             transformaciones y trabajos de Pentaho (.ktr, .kjb)
 rdf/             tripletas schema.org: generación, reglas SHACL, consultas SPARQL y validación
-viz/             visualizaciones
+viz/             visualizaciones (páginas HTML, su generador y los datos que dibujan)
 docs/            memoria, perfil de calidad de los datos, chuleta de fuentes y figuras del diseño
 docker/          script que solo usa el contenedor local
 docker-compose.yml  base de datos MySQL del almacén para desarrollo local
@@ -128,6 +128,33 @@ La tabla `data/reference/ambitos_univbase_isced.csv` guarda la jerarquía de est
 ## Datos enlazados (apartado 5)
 
 En `rdf/`: `generar_rdf.py` pasa una parte del almacén a tripletas schema.org (`rdf/salida/empleo_estudios.ttl`), con las universidades enlazadas a Wikidata (`owl:sameAs`) y la clasificación ISCED-F como vocabulario controlado. `validar_rdf.py` comprueba la sintaxis, los recuentos, que los términos existen en schema.org, las reglas SHACL y la fidelidad con el almacén. Detalles en `rdf/README.md`.
+
+## Visualizaciones (apartado 6)
+
+Dos páginas interactivas, cada una un cuadro de mando con varios gráficos enlazados por los mismos controles. Se abren directamente en el navegador (los datos van dentro de la página; [Vega-Lite](https://vega.github.io/vega-lite/), licencia BSD-3, se carga desde un CDN):
+
+| Página | Preguntas | Gráficos | Para quién |
+|---|---|---|---|
+| `viz/v1_carreras_ua.html` | P1 y P2 | Ranking de las titulaciones de la UA por el indicador elegido (afiliación, sueldo, empleo de nivel universitario o diferencia con su ámbito en España), con la media del ámbito como referencia; dispersión entre nota de corte y empleo; meses hasta el primer empleo, con los grados poco fiables en gris | CU1, CU2 y CU3 |
+| `viz/v2_grado_frente_fp.html` | P3, P4 y P5 | Grado frente a FP por campo ISCED-F, en afiliación (España o Comunitat Valenciana) y sueldo (España); brecha entre mujeres y hombres en empleo o en sueldo; evolución por promoción, con el cambio de criterio de 2014-2015 marcado | CU1 a CU4 |
+
+`viz/generar_visualizaciones.py` lee las vistas de P1 a P5 con el rol de solo lectura (`SET ROLE rol_lectura`), guarda en `viz/datos/` los datos exactos que dibuja cada gráfico y escribe las dos páginas. Los textos con las conclusiones de cada página se calculan con esos mismos datos. Las dos visualizaciones responden a las cinco preguntas (métrica M8: 5 de 5).
+
+```bash
+docker compose up -d
+py viz/generar_visualizaciones.py
+py viz/capturar_figuras.py        # figuras 6.1 y 6.2 de la memoria (necesita Chrome y Pillow)
+```
+
+Decisiones de diseño: cada gráfico sigue el objetivo de su pregunta (ranking, correlación, comparación y evolución en el tiempo); los colores son de la paleta de Okabe e Ito, distinguibles con daltonismo, y grado y FP se distinguen también por la forma (círculo y cuadrado); las tasas y los sueldos no se suman ni se promedian entre estudios, porque son medidas no aditivas.
+
+## Fidelidad del almacén (métrica M4)
+
+`scripts/comprobar_fidelidad.py` elige al azar, con una semilla fija, 50 de las cifras del almacén repartidas entre las cuatro fuentes, busca cada una en su fichero de `data/raw` y lee el número tal como lo escribe la fuente, sin pasar por el ETL. El resultado está en `docs/fidelidad_m4.md`: 0 diferencias en 50 cifras. Con `--prueba` suma 0,01 a cada cifra para comprobar que el script detecta las diferencias (las detecta todas).
+
+```bash
+py scripts/comprobar_fidelidad.py
+```
 
 ## Cómo reproducir la extracción
 

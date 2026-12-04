@@ -1,5 +1,5 @@
-requests>=2.31
-pymupdf>=1.24
-rdflib>=7.0
-pyshacl>=0.26
-pillow>=10
+requests==2.34.2
+pymupdf==1.28.2
+rdflib==7.6.0
+pyshacl==0.40.2
+pillow==12.3.0

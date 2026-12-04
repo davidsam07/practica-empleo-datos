@@ -12,6 +12,8 @@ El proyecto integra las estadísticas oficiales de inserción laboral de los tit
 4. ¿Encuentran trabajo y cobran lo mismo mujeres y hombres con los mismos estudios?
 5. ¿Cómo ha cambiado la inserción laboral entre promociones?
 
+**Contenido:** [Estructura](#estructura) · [Almacén de datos](#almacén-de-datos) · [ETL con Pentaho](#etl-con-pentaho-apartado-4) · [Datos enlazados](#datos-enlazados-apartado-5) · [Visualizaciones](#visualizaciones-apartado-6) · [Instalación y reproducción](#instalación-y-reproducción) · [Datos](#datos) · [Autores](#autores) · [Cómo citar](#cómo-citar) · [Licencia](#licencia) · [Referencias](#referencias)
+
 ## Estructura
 
 ```
@@ -29,7 +31,7 @@ sql/             scripts de creación del almacén de datos (MySQL 8.0)
 etl/             transformaciones y trabajos de Pentaho (.ktr, .kjb)
 rdf/             tripletas schema.org: generación, reglas SHACL, consultas SPARQL y validación
 viz/             visualizaciones (páginas HTML, su generador y los datos que dibujan)
-docs/            memoria, perfil de calidad de los datos, chuleta de fuentes y figuras del diseño
+docs/            perfil de calidad, comprobación de fidelidad (M4), memoria en PDF y figuras
 docker/          script que solo usa el contenedor local
 docker-compose.yml  base de datos MySQL del almacén para desarrollo local
 ```
@@ -156,12 +158,21 @@ Decisiones de diseño: cada gráfico sigue el objetivo de su pregunta (ranking, 
 py scripts/comprobar_fidelidad.py
 ```
 
-## Cómo reproducir la extracción
+## Instalación y reproducción
 
-Requiere Python 3.10 o superior.
+Todo el trabajo se puede repetir desde cero en este orden. Requisitos: Python 3.10 o superior, Docker Desktop, [Pentaho Data Integration 10.2 CE](https://pentaho.com/pentaho-developer-edition/) con Java 17 y el conector `mysql-connector-java-8.0.17.jar` en su carpeta `lib`, y Google Chrome (solo para las figuras de la memoria).
+
+**1. Entorno de Python.** En Windows (en macOS y Linux, `python3` y `source env/bin/activate`):
 
 ```bash
+py -m venv env
+env\Scripts\activate
 py -m pip install -r requirements.txt
+```
+
+**2. Extracción de las fuentes** (escribe en `data/raw`; ya está hecha y guardada en el repositorio, salvo el PDF de la UA):
+
+```bash
 py scripts/extraer_qedu.py
 py scripts/extraer_qedu.py --univ 055
 py scripts/extraer_qedu.py --univ 018
@@ -172,24 +183,48 @@ py scripts/extraer_tablas_informe_ua.py
 py scripts/perfilar_datos.py
 ```
 
-`perfilar_datos.py` mide la calidad de los datos originales (completitud, exactitud, consistencia, unicidad) y escribe `docs/perfil_de_datos.md`.
+`perfilar_datos.py` mide la calidad de los datos originales (completitud, exactitud, consistencia, unicidad) y escribe `docs/perfil_de_datos.md`. Códigos de universidad en QEDU: `001` Alicante, `055` Miguel Hernández, `018` València. Las tablas de UNIVbase se guardan comprimidas con gzip porque sin comprimir suman más de 300 MB; su contenido no se modifica y Pentaho las lee directamente.
 
-Códigos de universidad en QEDU: `001` Alicante, `055` Miguel Hernández, `018` València, `027` Politècnica de València, `040` Jaume I.
+**3. Almacén.** `docker compose up -d` crea MySQL 8.0 en el puerto 3307 con los scripts de `sql/`.
 
-Las tablas de UNIVbase se guardan comprimidas con gzip porque cada una trae el producto completo de sus dimensiones (sin comprimir suman más de 300 MB). El contenido no se modifica; Pentaho las lee directamente con el paso Text file input y la compresión GZip.
+**4. ETL.** Desde la carpeta de Pentaho: `Kitchen.bat /file:<ruta del proyecto>\etl\JOB_INI_empleo.kjb /level:Basic /param:DB_PORT=3307` (o abrir el job en Spoon y pulsar Run). Tarda unos 6 minutos.
 
-## Fuentes de datos
+**5. Datos enlazados, visualizaciones y comprobaciones:**
 
-| Fuente | Organismo | Qué aporta | Acceso |
-|---|---|---|---|
-| [QEDU](https://www.ciencia.gob.es/qedu.html) | Ministerio de Ciencia, Innovación y Universidades | Por titulación y universidad: tasa de afiliación, base media de cotización, contratos indefinidos, autónomos, nota de corte, plazas y precio del crédito | Servicio JSON de la web (no documentado) |
-| [UNIVbase: afiliación de egresados](https://www.ciencia.gob.es/Ministerio/Estadisticas/SIIU/Afiliacion.html) | Ministerio de Ciencia, Innovación y Universidades | Por universidad, ámbito de estudio y sexo; promociones 2009-10 a 2019-20 | PC-Axis, Excel, CSV |
-| [Inserción laboral de graduados en FP](https://www.educacionfpydeportes.gob.es/servicios-al-ciudadano/estadisticas/laborales/insercion.html) | Ministerio de Educación, FP y Deportes | Por familia profesional, ciclo, comunidad autónoma y sexo; promociones 2011-12 a 2022-23 | CSV, XLSX, PC-Axis (EDUCAbase) |
-| [Informe de inserción laboral de grados UA 2025](https://utc.ua.es/it/documentos/observatorio-medida/informe-insercion-laboral-grados-ua-2025-web.pdf) | Unidad Técnica de Calidad, UA | Por grado: meses hasta el primer empleo, porcentaje con empleo, porcentaje que recomendaría el grado | PDF (tablas extraídas a CSV) |
-| [Dades obertes GVA](https://dadesobertes.gva.es/) | Generalitat Valenciana | Alumnado de FP por centro y ciclo (2014-2025) y centros docentes con coordenadas | CSV, API CKAN, WFS |
-| [Wikidata](https://www.wikidata.org/) | Wikimedia | Universidades y municipios | SPARQL |
-| [ESCO](https://esco.ec.europa.eu/en/use-esco/use-esco-services-api) | Comisión Europea | Ocupaciones y competencias (vocabulario controlado) | API REST |
-| [Eurostat edat_lfse_33](https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_33/default/table) | Comisión Europea | Empleo de recién titulados por región NUTS 2 | API |
+```bash
+py rdf/generar_rdf.py
+py rdf/validar_rdf.py
+py viz/generar_visualizaciones.py
+py viz/capturar_figuras.py
+py scripts/comprobar_fidelidad.py
+```
+
+## Datos
+
+### Fuentes usadas
+
+| Fuente | Propietario | Qué aporta | Licencia o condiciones | Descarga |
+|---|---|---|---|---|
+| [QEDU](https://www.ciencia.gob.es/qedu.html) | Ministerio de Ciencia, Innovación y Universidades | Por titulación y universidad: tasa de afiliación, base media de cotización, contratos indefinidos, nota de corte, plazas y precio del crédito | Reutilización libre citando la fuente (Ley 37/2007 y RD 1495/2011) | 16/10/2026, servicio JSON de la web |
+| [UNIVbase: afiliación de egresados](https://www.ciencia.gob.es/Ministerio/Estadisticas/SIIU/Afiliacion.html) | Ministerio de Ciencia, Innovación y Universidades | Por universidad, comunidad, ámbito de estudio y sexo; promociones 2009-2010 a 2019-2020 | Reutilización libre citando la fuente | 16/10/2026, CSV |
+| [Inserción laboral de graduados en FP](https://www.educacionfpydeportes.gob.es/servicios-al-ciudadano/estadisticas/laborales/insercion.html) (EDUCAbase) | Ministerio de Educación, Formación Profesional y Deportes | Por familia profesional, ciclo, comunidad autónoma y sexo; promociones 2011-2012 a 2022-2023 | Reutilización libre citando la fuente | 16/10/2026, CSV |
+| [Informe de inserción laboral de grados de la UA 2025](https://utc.ua.es/it/documentos/observatorio-medida/informe-insercion-laboral-grados-ua-2025-web.pdf) | Unidad Técnica de Calidad, Universidad de Alicante | Por grado: meses hasta el primer empleo, porcentaje con empleo y porcentaje que recomendaría el grado | Sin licencia abierta explícita: se cita y no se redistribuye el PDF | 16/10/2026, PDF (tablas copiadas a CSV) |
+| [Wikidata](https://www.wikidata.org/) | Fundación Wikimedia | Identificador, coordenadas, fundación, web y titularidad de las universidades | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Consulta SPARQL en cada ejecución del ETL |
+| [ISCED-F 2013](https://uis.unesco.org/sites/default/files/documents/isced-fields-of-education-and-training-2013-en.pdf) y [CNED-2014](https://www.ine.es/daco/daco42/clasificaciones/cned14/CNED14_resumen_metodologico.pdf) | UNESCO e INE | Clasificación común de áreas de estudio para comparar grado y FP | Documentos públicos de referencia | — |
+
+Origen de los datos de los ministerios: Ministerio de Ciencia, Innovación y Universidades; Ministerio de Educación, Formación Profesional y Deportes. Elaboración propia.
+
+### Fuentes analizadas y no usadas
+
+| Fuente | Propietario | Motivo |
+|---|---|---|
+| [Eurostat edat_lfse_33](https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_33/default/table) | Comisión Europea | Empleo de recién titulados por región, sin distinguir estudios concretos |
+| [Dades obertes GVA](https://dadesobertes.gva.es/) | Generalitat Valenciana | Matrícula de FP y centros docentes, no inserción laboral |
+| [ESCO](https://esco.ec.europa.eu/) | Comisión Europea | Ocupaciones y competencias; ninguna fuente usada publica la ocupación de los titulados, así que no hay con qué enlazarlas |
+
+### Datos generados por el proyecto
+
+`data/reference` (tablas de referencia revisadas a mano), `data/processed/ds_titulaciones.csv`, `rdf/salida`, `viz/datos` y los informes de `docs`.
 
 ## Problemas de calidad detectados
 
@@ -210,12 +245,35 @@ Las tablas de UNIVbase se guardan comprimidas con gzip porque cada una trae el p
 
 Detalle y cifras en `docs/perfil_de_datos.md`.
 
-## Licencias y condiciones de uso
+## Autores
 
-- Datos de los ministerios (QEDU, UNIVbase, EDUCAbase): reutilización permitida citando la fuente, sin alterar su sentido e indicando la fecha de actualización (Ley 37/2007 y Real Decreto 1495/2011). Origen de los datos: Ministerio de Ciencia, Innovación y Universidades; Ministerio de Educación, Formación Profesional y Deportes. Elaboración propia.
-- Informe de inserción de la UA: sin licencia abierta explícita; se cita la fuente y no se redistribuye el PDF.
-- Wikidata: CC0.
+Trabajo en grupo de la asignatura Adquisición y Preparación de Datos (33671), Grado en Ingeniería en Inteligencia Artificial, Escuela Politécnica Superior, Universidad de Alicante, curso 2026-2027.
 
-## Pendiente
+- José David Samaniego Guerrero
+- Darío Sainz Bear
 
-- Añadir autores y licencia.
+## Cómo citar
+
+> Samaniego Guerrero, J. D. y Sainz Bear, D. (2026). *Empleo tras estudiar: universidad frente a FP*. Práctica de reutilización de datos abiertos, Universidad de Alicante. https://github.com/davidsam07/practica-empleo-datos
+
+## Licencia
+
+- **Código** (scripts de Python, SQL, transformaciones y job de Pentaho, generadores del RDF y de las visualizaciones): licencia MIT, en [`LICENSE`](LICENSE).
+- **Datos y documentación generados por el proyecto** (tablas de referencia, datos procesados, tripletas RDF, datos de las visualizaciones, informes y figuras): [Creative Commons Reconocimiento 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.es), en [`LICENSE-DATOS.md`](LICENSE-DATOS.md).
+- **Datos de terceros** de `data/raw`: conservan sus propias condiciones, descritas en la tabla de fuentes. El PDF de la UA no se incluye.
+
+## Referencias
+
+- Eurostat (2024). *Over-qualification rates by citizenship* (lfsa_eoqgan). https://ec.europa.eu/eurostat/databrowser/view/lfsa_eoqgan/default/table
+- Instituto Nacional de Estadística. *Clasificación Nacional de Educación 2014 (CNED-2014): resumen metodológico*. https://www.ine.es/daco/daco42/clasificaciones/cned14/CNED14_resumen_metodologico.pdf
+- ISO/IEC 25012:2008. *Software engineering. Software product Quality Requirements and Evaluation (SQuaRE). Data quality model*. Ginebra: ISO.
+- Kimball, R. y Ross, M. (2013). *The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling* (3.ª ed.). Indianápolis: Wiley.
+- Ministerio de Ciencia, Innovación y Universidades (2026). *Estadística de afiliación a la Seguridad Social de los egresados universitarios (UNIVbase)*. https://www.ciencia.gob.es/Ministerio/Estadisticas/SIIU/Afiliacion.html
+- Ministerio de Ciencia, Innovación y Universidades. *Qué estudiar y dónde en la universidad (QEDU)*. https://www.ciencia.gob.es/qedu.html
+- Ministerio de Educación, Formación Profesional y Deportes (2025). *Estadística de inserción laboral de las personas graduadas en Formación Profesional*. https://www.educacionfpydeportes.gob.es/servicios-al-ciudadano/estadisticas/laborales/insercion.html
+- Okabe, M. e Ito, K. (2008). *Color Universal Design (CUD): How to make figures and presentations that are friendly to colorblind people*. https://jfly.uni-koeln.de/color/
+- Real Decreto 1495/2011, de 24 de octubre, por el que se desarrolla la Ley 37/2007, sobre reutilización de la información del sector público, para el ámbito del sector público estatal. *Boletín Oficial del Estado*, 269.
+- Satyanarayan, A., Moritz, D., Wongsuphasawat, K. y Heer, J. (2017). Vega-Lite: A Grammar of Interactive Graphics. *IEEE Transactions on Visualization and Computer Graphics*, 23(1), 341-350.
+- UNESCO Institute for Statistics (2014). *ISCED Fields of Education and Training 2013 (ISCED-F 2013)*. Montreal: UIS.
+- Universidad de Alicante, Unidad Técnica de Calidad (2025). *Informe sobre inserción laboral del alumnado egresado en grados de la Universidad de Alicante*. https://utc.ua.es/it/documentos/observatorio-medida/informe-insercion-laboral-grados-ua-2025-web.pdf
+- Herramientas: [Pentaho Data Integration](https://pentaho.com/), [MySQL](https://www.mysql.com/), [rdflib](https://rdflib.readthedocs.io/), [pySHACL](https://github.com/RDFLib/pySHACL), [schema.org](https://schema.org/) y [Vega-Lite](https://vega.github.io/vega-lite/).

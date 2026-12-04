@@ -31,7 +31,7 @@ sql/             scripts de creación del almacén de datos (MySQL 8.0)
 etl/             transformaciones y trabajos de Pentaho (.ktr, .kjb)
 rdf/             tripletas schema.org: generación, reglas SHACL, consultas SPARQL y validación
 viz/             visualizaciones (páginas HTML, su generador y los datos que dibujan)
-docs/            perfil de calidad, comprobación de fidelidad (M4), memoria en PDF y figuras
+docs/            perfil de calidad, fidelidad (M4), protocolo de usabilidad (M9), memoria en PDF y figuras
 docker/          script que solo usa el contenedor local
 docker-compose.yml  base de datos MySQL del almacén para desarrollo local
 ```

@@ -207,7 +207,7 @@ def conceptual():
             "base_media_cotización", "pct_indefinidos, pct_autónomos", "pct_nivel_universitario", "centro {DD}"])
     f.caja("enc", 905, 180, 270, "Hecho", "Encuesta de la UA",
            ["muestra_realizada {A}", "/tasa_respuesta", "error_muestral", "meses_primer_empleo",
-            "pct_empleo_o_estudios", "pct_recomendaria", "edición {DD}"])
+            "pct_empleo_o_estudios", "pct_recomendaria", "edición {DD}", "plan_estudios {DD}"])
     # Universidad y territorio (abajo a la izquierda)
     f.caja("univ", 300, 500, 240, "Dimensión", "Universidad", ["nombre, coordenadas", "identificador de Wikidata"])
     f.caja("tipo", 300, 650, 240, "Nivel", "Tipo de universidad", ["titularidad, modalidad"])
@@ -261,7 +261,7 @@ def logico():
     f.caja("sexo", 505, 215, 340, "Dimensión", "dim_sexo", ["id_sexo (PK)", "codigo, descripcion, es_total"], **sin)
     f.caja("estudio", 505, 315, 340, "Dimensión", "dim_estudio",
            ["id_estudio (PK)", "nivel_educativo, nivel_jerarquia", "clave_origen, nombre, familia",
-            "codigo_plan_ua, codigo_ambito_qedu", "campo_isced_codigo, campo_isced_nombre"], **sin)
+            "codigo_ambito_qedu", "campo_isced_codigo, campo_isced_nombre"], **sin)
     f.caja("puente", 505, 470, 340, "Puente", "puente_titulacion_ambito",
            ["id_titulacion, id_ambito (PK, FK)", "factor_peso"], **sin)
     f.caja("univ", 505, 575, 340, "Dimensión", "dim_universidad",
@@ -272,25 +272,25 @@ def logico():
     # Hechos de universidad (izquierda) y de FP y encuesta (derecha)
     f.caja("hiu", 15, 15, 330, "Hecho", "hecho_insercion_universidad",
            ["PK: promoción, momento, sexo, estudio,", "      universidad", "tasa_afiliacion, tasa_sin_internac.",
-            "base_media_cotizacion, pct_indefinidos", "≈ 82.000 filas · UNIVbase"], **sin)
+            "base_media_cotizacion, pct_indefinidos", "4.318 filas (UA, UMH y UV) · UNIVbase"], **sin)
     f.caja("aic", 15, 195, 330, "Agregado", "agg_insercion_comunidad",
            ["PK: promoción, momento, sexo, estudio,", "      territorio, tipo", "mismas medidas",
-            "≈ 143.000 filas · UNIVbase"], **sin)
+            "143.058 filas · UNIVbase"], **sin)
     f.caja("aie", 15, 360, 330, "Agregado", "agg_insercion_espana",
            ["PK: promoción, momento, sexo, estudio, tipo", "+ tasas medias y % por tramo de base",
-            "≈ 33.500 filas · UNIVbase"], **sin)
+            "33.512 filas · UNIVbase"], **sin)
     f.caja("ht", 15, 505, 330, "Hecho", "hecho_titulacion",
            ["PK: estudio, universidad, codigo_centro,", "      curso_oferta", "FK: promoción, momento, curso_nota_corte",
             "plazas, nota_corte, precio, coste*", "tasa_media, base_media, pct_...", "179 filas · QEDU"], **sin)
     f.caja("hfp", 1005, 15, 330, "Hecho", "hecho_insercion_fp",
            ["PK: promoción, momento, estudio (ciclo)", "tasa, tasa_media, base_media,", "límites de quintil",
-            "es_provisional, es_atipico", "≈ 5.000 filas · EDUCAbase"], **sin)
+            "es_provisional, es_atipico", "4.816 filas · EDUCAbase"], **sin)
     f.caja("afa", 1005, 195, 330, "Agregado", "agg_insercion_fp_familia",
-           ["PK: promoción, momento, sexo, estudio", "mismas medidas + pct_indefinidos", "≈ 7.200 filas · EDUCAbase"], **sin)
+           ["PK: promoción, momento, sexo, estudio", "mismas medidas + pct_indefinidos", "7.212 filas · EDUCAbase"], **sin)
     f.caja("afc", 1005, 340, 330, "Agregado", "agg_insercion_fp_comunidad",
-           ["PK: promoción, momento, estudio,", "      territorio", "tasa_afiliacion_media", "≈ 28.700 filas · EDUCAbase"], **sin)
+           ["PK: promoción, momento, estudio,", "      territorio", "tasa_afiliacion_media", "28.711 filas · EDUCAbase"], **sin)
     f.caja("heu", 1005, 505, 330, "Hecho", "hecho_encuesta_ua",
-           ["PK: estudio, edicion", "FK: universidad, promoción desde y hasta", "muestra, tasa_respuesta*, error",
+           ["PK: estudio, edicion, codigo_plan_ua", "FK: universidad, promoción desde y hasta", "muestra, tasa_respuesta*, error",
             "meses_primer_empleo, pct_recomendaria", "48 filas · informe de la UA"], **sin)
     usos = {"hiu": ["curso", "momento", "sexo", "estudio", "univ"],
             "aic": ["curso", "momento", "sexo", "estudio", "terr", "tipo"],

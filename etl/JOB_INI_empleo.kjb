@@ -88,8 +88,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>48</xloc>
-      <yloc>240</yloc>
+      <xloc>230</xloc>
+      <yloc>60</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -104,8 +104,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>176</xloc>
-      <yloc>240</yloc>
+      <xloc>580</xloc>
+      <yloc>60</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -117,8 +117,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>304</xloc>
-      <yloc>240</yloc>
+      <xloc>930</xloc>
+      <yloc>60</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -135,8 +135,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1200</xloc>
-      <yloc>560</yloc>
+      <xloc>1280</xloc>
+      <yloc>270</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -150,8 +150,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1376</xloc>
-      <yloc>560</yloc>
+      <xloc>1280</xloc>
+      <yloc>370</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -163,8 +163,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1552</xloc>
-      <yloc>560</yloc>
+      <xloc>1280</xloc>
+      <yloc>470</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -200,8 +200,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>176</xloc>
-      <yloc>80</yloc>
+      <xloc>230</xloc>
+      <yloc>170</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -237,8 +237,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>352</xloc>
-      <yloc>80</yloc>
+      <xloc>580</xloc>
+      <yloc>170</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -274,8 +274,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>528</xloc>
-      <yloc>80</yloc>
+      <xloc>930</xloc>
+      <yloc>170</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -311,8 +311,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>704</xloc>
-      <yloc>80</yloc>
+      <xloc>230</xloc>
+      <yloc>270</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -348,8 +348,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>880</xloc>
-      <yloc>80</yloc>
+      <xloc>580</xloc>
+      <yloc>270</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -385,8 +385,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1056</xloc>
-      <yloc>80</yloc>
+      <xloc>930</xloc>
+      <yloc>270</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -422,8 +422,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1232</xloc>
-      <yloc>80</yloc>
+      <xloc>230</xloc>
+      <yloc>370</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -459,8 +459,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1408</xloc>
-      <yloc>80</yloc>
+      <xloc>580</xloc>
+      <yloc>370</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -496,8 +496,8 @@
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1584</xloc>
-      <yloc>80</yloc>
+      <xloc>930</xloc>
+      <yloc>370</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -522,8 +522,8 @@ DELETE FROM puente_titulacion_ambito;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1584</xloc>
-      <yloc>240</yloc>
+      <xloc>230</xloc>
+      <yloc>500</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -559,8 +559,8 @@ DELETE FROM puente_titulacion_ambito;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1408</xloc>
-      <yloc>400</yloc>
+      <xloc>580</xloc>
+      <yloc>500</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -596,8 +596,8 @@ DELETE FROM puente_titulacion_ambito;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1232</xloc>
-      <yloc>400</yloc>
+      <xloc>930</xloc>
+      <yloc>500</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -633,8 +633,8 @@ DELETE FROM puente_titulacion_ambito;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>1056</xloc>
-      <yloc>400</yloc>
+      <xloc>230</xloc>
+      <yloc>600</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -670,8 +670,8 @@ DELETE FROM puente_titulacion_ambito;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>880</xloc>
-      <yloc>400</yloc>
+      <xloc>580</xloc>
+      <yloc>600</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -712,8 +712,8 @@ WHERE estado = 'correcta' AND filas_rechazadas IS NULL;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>528</xloc>
-      <yloc>400</yloc>
+      <xloc>930</xloc>
+      <yloc>600</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -727,8 +727,8 @@ WHERE estado = 'correcta' AND filas_rechazadas IS NULL;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>352</xloc>
-      <yloc>400</yloc>
+      <xloc>930</xloc>
+      <yloc>700</yloc>
       <attributes_kjc/>
     </entry>
     <entry>
@@ -740,8 +740,8 @@ WHERE estado = 'correcta' AND filas_rechazadas IS NULL;</sql>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>176</xloc>
-      <yloc>400</yloc>
+      <xloc>1280</xloc>
+      <yloc>700</yloc>
       <attributes_kjc/>
     </entry>
   </entries>
@@ -786,9 +786,12 @@ WHERE estado = 'correcta' AND filas_rechazadas IS NULL;</sql>
   </hops>
   <notepads>
     <notepad>
-      <note>1. Inicio y parámetros: los datos de conexión llegan como parámetros del job (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD) y
-Set variables fija los valores de QEDU que necesita la carga. Después se comprueba que las dos bases de datos responden.</note>
-      <xloc>48</xloc><yloc>0</yloc><width>720</width><heigth>40</heigth>
+      <note>1. Inicio y parámetros: los datos de conexión llegan
+como parámetros del job (DB_HOST, DB_PORT, DB_USER,
+DB_PASSWORD) y Set variables fija los valores de QEDU
+que necesita la carga. Después se comprueba que las
+dos bases de datos responden.</note>
+      <xloc>1480</xloc><yloc>30</yloc><width>500</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
       <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
@@ -796,9 +799,11 @@ Set variables fija los valores de QEDU que necesita la carga. Después se compru
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>2. Limpieza y preparación: cada transformación deja sus datos limpios en staging_empleo. El orden importa: características,
-informe de la UA y Wikidata leen lo que dejan QEDU y UNIVbase.</note>
-      <xloc>784</xloc><yloc>0</yloc><width>640</width><heigth>40</heigth>
+      <note>2. Limpieza y preparación: cada transformación deja
+sus datos limpios en staging_empleo. El orden importa:
+características, informe de la UA y Wikidata leen lo
+que dejan QEDU y UNIVbase.</note>
+      <xloc>1480</xloc><yloc>200</yloc><width>500</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
       <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>
@@ -806,9 +811,12 @@ informe de la UA y Wikidata leen lo que dejan QEDU y UNIVbase.</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>3. Carga del almacén: se vacían los hechos, se cargan las dimensiones (insert/update) y después los hechos.
-Al final se cierra la auditoría. Si un paso falla (flecha roja), se marca la ejecución como fallida y el job se detiene.</note>
-      <xloc>176</xloc><yloc>480</yloc><width>720</width><heigth>40</heigth>
+      <note>3. Carga del almacén: se vacían los hechos, se cargan
+las dimensiones (insert/update) y después los hechos.
+Al final se cierra la auditoría. Si un paso falla
+(flecha roja), se marca la ejecución como fallida y el
+job se detiene.</note>
+      <xloc>1480</xloc><yloc>470</yloc><width>500</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
       <backgroundcolorred>255</backgroundcolorred><backgroundcolorgreen>242</backgroundcolorgreen><backgroundcolorblue>204</backgroundcolorblue>

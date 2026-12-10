@@ -256,7 +256,7 @@ def visualizacion_1():
 
     # ---- especificación de Vega-Lite
     nombres = sorted(t["titulacion"] for t in tit)
-    indicadores = [("tasa", "tasa de afiliación (%)"), ("base", "sueldo medio anual (€)"),
+    indicadores = [("tasa", "tasa de afiliación (%)"), ("base", "base media de cotización (€/año)"),
                    ("pct_univ", "% con empleo de nivel universitario"),
                    ("dif_tasa", "diferencia con la media de su ámbito en España (puntos)")]
     resaltar = "carrera == '(todas)' || datum.titulacion == carrera"
@@ -289,7 +289,7 @@ def visualizacion_1():
                      {"field": "campo", "title": "Campo ISCED-F"},
                      {"field": "tasa", "title": "Tasa de afiliación (%)", "format": ".2f"},
                      {"field": "ref_tasa", "title": "Media de su ámbito en España (%)", "format": ".2f"},
-                     {"field": "base", "title": "Sueldo medio anual (€)", "format": ",.0f"},
+                     {"field": "base", "title": "Base media de cotización (€/año)", "format": ",.0f"},
                      {"field": "pct_univ", "title": "% con empleo de nivel universitario", "format": ".1f"},
                      {"field": "nota", "title": f"Nota de corte ({curso_nota})", "format": ".2f"},
                      {"field": "plazas", "title": "Plazas", "format": ",.0f"}]}},
@@ -325,7 +325,7 @@ def visualizacion_1():
                  "tooltip": [{"field": "titulacion", "title": "Titulación"},
                              {"field": "nota", "title": "Nota de corte", "format": ".2f"},
                              {"field": "tasa", "title": "Tasa de afiliación (%)", "format": ".2f"},
-                             {"field": "base", "title": "Sueldo medio anual (€)", "format": ",.0f"}]}},
+                             {"field": "base", "title": "Base media de cotización (€/año)", "format": ",.0f"}]}},
             # nombres de los casos extremos (más empleo, menos empleo y más nota), a izquierda o derecha del punto
             {"mark": {"type": "text", "align": "left", "dx": 7, "fontSize": 10, "color": "#555"},
              "transform": [{"filter": f"carrera == '(todas)' && ({destacados}) && datum.nota < 12"}],
@@ -397,7 +397,7 @@ def visualizacion_1():
                "barra o punto para ver todos sus datos.</li></ul>"
                "<p class='nota'>La tasa de afiliación es el porcentaje de titulados dados de alta en la Seguridad Social: no "
                "cuenta a quien trabaja en el extranjero ni a quien cotiza en una mutualidad. Algunas titulaciones no tienen "
-               "dato porque el ministerio no lo publica cuando hay pocos titulados: se dejan fuera, no a cero.</p>")
+               "dato porque el ministerio no lo publica cuando hay pocos titulados: se dejan fuera, no a cero. El sueldo es la base media anual de cotización a la Seguridad Social.</p>")
     html = pagina("¿Qué estudiar en la Universidad de Alicante?", intro, controles, spec, "".join(hallazgos), lectura,
                   FUENTES.format(fecha=date.today().strftime("%d/%m/%Y")))
     (VIZ / "v1_carreras_ua.html").write_text(html, encoding="utf-8")
@@ -517,7 +517,7 @@ def visualizacion_2():
         f"{len(fp_es) - len(gana_es)} de {len(fp_es)} familias profesionales. {excepciones(gana_es, g_es)}</li>",
         f"<li><strong>P3.</strong> En la Comunitat Valenciana, en {len(fp_cv) - len(gana_cv)} de {len(fp_cv)}. "
         f"{excepciones(gana_cv, g_cv)}</li>",
-        f"<li><strong>P3.</strong> El sueldo medio anual del grado es mayor en todas las comparaciones: entre "
+        f"<li><strong>P3.</strong> La base media de cotización del grado es mayor en todas las comparaciones de España: entre "
         f"{es(min(dif_sueldo), 0)} y {es(max(dif_sueldo), 0)} € más al año.</li>",
         f"<li><strong>P4.</strong> Mujeres y hombres encuentran empleo casi por igual "
         f"({a_favor(tot['Grado universitario']['brecha_tasa'])} en el grado y {a_favor(tot['FP de grado superior']['brecha_tasa'])} en la FP), "
@@ -538,7 +538,7 @@ def visualizacion_2():
     tooltip_p3 = [{"field": "estudio", "title": "Estudio"}, {"field": "campo", "title": "Campo ISCED-F"},
                   {"field": "tasa", "title": "Tasa de afiliación (%)", "format": ".2f"},
                   {"field": "indicador", "title": "Indicador"},
-                  {"field": "base", "title": "Sueldo medio anual (€)", "format": ",.0f"}]
+                  {"field": "base", "title": "Base media de cotización (€/año)", "format": ",.0f"}]
 
     def dumbbell(medida, titulo, subtitulo, filtro, eje, formato, ancho, leyenda=True):
         return {
@@ -569,8 +569,8 @@ def visualizacion_2():
         "datum.territorio == territorio && datum.momento == momento", "Tasa de afiliación (%)", ".0f", 330)
     p3_sueldo = dumbbell(
         "base",
-        {"expr": "'P3 · Sueldo medio anual a ' + (momento == 1 ? '1 año' : '4 años') + ' · España'"},
-        "Base media de cotización. El sueldo de la FP por familia solo se publica para España",
+        {"expr": "'P3 · Base media de cotización a ' + (momento == 1 ? '1 año' : '4 años') + ' · España'"},
+        "Euros al año. La de la FP por familia solo se publica para España",
         "datum.territorio == 'España' && datum.momento == momento", "Euros al año", ",.0f", 330, leyenda=False)
 
     def barras_brecha(nivel, color, titulo):
@@ -591,15 +591,15 @@ def visualizacion_2():
                               "tooltip": [{"field": "estudio", "title": "Estudio"},
                                           {"field": "tasa_mujeres", "title": "Afiliación de las mujeres (%)", "format": ".2f"},
                                           {"field": "tasa_hombres", "title": "Afiliación de los hombres (%)", "format": ".2f"},
-                                          {"field": "base_mujeres", "title": "Sueldo de las mujeres (€)", "format": ",.0f"},
-                                          {"field": "base_hombres", "title": "Sueldo de los hombres (€)", "format": ",.0f"},
-                                          {"field": "brecha_sueldo", "title": "Brecha de sueldo (%)", "format": ".1f"}]}},
+                                          {"field": "base_mujeres", "title": "Base de cotización de las mujeres (€/año)", "format": ",.0f"},
+                                          {"field": "base_hombres", "title": "Base de cotización de los hombres (€/año)", "format": ",.0f"},
+                                          {"field": "brecha_sueldo", "title": "Brecha en base de cotización (%)", "format": ".1f"}]}},
                 {"mark": {"type": "rule", "color": "#444"}, "encoding": {"x": {"datum": 0}}},
             ],
         }
 
     p4 = {
-        "title": {"text": {"expr": "brecha == 'tasa' ? 'P4 · Diferencia de empleo entre hombres y mujeres' : 'P4 · Diferencia de sueldo entre hombres y mujeres'"},
+        "title": {"text": {"expr": "brecha == 'tasa' ? 'P4 · Diferencia de empleo entre hombres y mujeres' : 'P4 · Diferencia de base de cotización entre hombres y mujeres'"},
                   "subtitle": {"expr": "brecha == 'tasa' ? 'España, promoción 2019-2020, a los 4 años. A la derecha del cero, más empleo los hombres; a la izquierda, las mujeres' : "
                                        "'España, promoción 2019-2020, a los 4 años. Porcentaje que cobran menos las mujeres que los hombres'"}},
         "hconcat": [barras_brecha("Grado universitario", AZUL, "Grado universitario (campos ISCED-F)"),
@@ -655,7 +655,7 @@ def visualizacion_2():
                       "labels": ["Todas"] + [CAMPO_CORTO[c] for c in campos],
                       "name": "Área de estudio (ISCED-F)", "element": "#control-campo"}},
             {"name": "brecha", "value": "tasa",
-             "bind": {"input": "radio", "options": ["tasa", "sueldo"], "labels": ["en empleo", "en sueldo"],
+             "bind": {"input": "radio", "options": ["tasa", "sueldo"], "labels": ["en empleo", "en base de cotización"],
                       "name": "Brecha (P4)", "element": "#control-brecha"}},
         ],
         "vconcat": [{"hconcat": [p3_tasa, p3_sueldo],
@@ -670,16 +670,16 @@ def visualizacion_2():
                  "<div id='control-territorio'></div><div id='control-brecha'></div>")
     lectura = ("<ul><li><strong>Grado frente a FP (P3):</strong> cada fila es un área de estudio (campo ISCED-F, la "
                "clasificación común a universidad y FP). El círculo azul es el grado; cada cuadrado naranja, una familia "
-               "profesional de ese campo. Si el círculo está a la derecha, el grado tiene más empleo o más sueldo.</li>"
+               "profesional de ese campo. Si el círculo está a la derecha, el grado tiene más empleo o más base de cotización.</li>"
                "<li><strong>Brecha de género (P4):</strong> en empleo, la barra a la derecha del cero indica más afiliación "
-               "de los hombres. En sueldo, la barra indica cuánto menos cobran las mujeres. En negrita, el total.</li>"
+               "de los hombres. En base de cotización, la barra indica cuánto menos cotizan las mujeres. En negrita, el total.</li>"
                "<li><strong>Evolución (P5):</strong> la línea discontinua vertical marca el cambio de criterio de UNIVbase: "
                "las promociones anteriores a 2014-2015 no se comparan con las posteriores. UNIVbase no publica las "
                "promociones 2010-2011 y 2011-2012, así que el grado salta de 2009-2010 a 2012-2013. La línea continua es "
                "España y la discontinua, la UA.</li>"
                "<li>El selector de <strong>área</strong> resalta ese campo en P3 y P4 y cambia las series de P5. Pasa el "
                "ratón por cualquier marca para ver sus datos.</li></ul>"
-               "<p class='nota'>Las tasas y los sueldos no se suman ni se promedian entre estudios: cada valor es el que "
+               "<p class='nota'>El sueldo es la base media anual de cotización a la Seguridad Social. Las tasas y las bases no se suman ni se promedian entre estudios: cada valor es el que "
                "publica la fuente. En P5 la universidad y la FP no miden exactamente igual la afiliación: compara la "
                "tendencia de cada línea, no su nivel exacto.</p>")
     html = pagina("¿Grado universitario o FP de grado superior?", intro, controles, spec, "".join(hallazgos), lectura,

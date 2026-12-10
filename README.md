@@ -8,7 +8,7 @@ El proyecto integra las estadísticas oficiales de inserción laboral de los tit
 
 1. ¿Qué carreras de la UA tienen mejor salida y mejor sueldo, y cuánto cuesta entrar en ellas?
 2. ¿Cuánto se tarda en encontrar el primer empleo en cada grado de la UA?
-3. En la Comunitat Valenciana, ¿ofrece mejor inserción un grado universitario o un ciclo de FP de grado superior de la misma área?
+3. ¿Cómo varía por área la afiliación del grado universitario y del ciclo de FP de grado superior en la Comunitat Valenciana, y cómo se comparan sus bases medias de cotización en España?
 4. ¿Encuentran trabajo y cobran lo mismo mujeres y hombres con los mismos estudios?
 5. ¿Cómo ha cambiado la inserción laboral entre promociones?
 
@@ -97,8 +97,10 @@ Los porcentajes por encima de 100 van a otro fichero de rechazos.
 Las tablas de staging se crean con `sql/05_staging.sql`. Cada transformación las vacía al arrancar con la opción *Truncate table* de su salida a tabla, envía las filas que no se pueden convertir o que se repiten por un flujo de error a `data/processed/rechazos/` y guarda el nombre del fichero de origen en cada fila. `ETL_INI_caracteristicas_titulaciones` y `ETL_INI_limpieza_informe_ua` leen lo que deja `ETL_INI_limpieza_qedu`, así que se ejecutan después. La conexión usa los parámetros `DB_HOST`, `DB_PORT` (3307 por defecto), `DB_USER` y `DB_PASSWORD`. Para ejecutar una transformación desde la carpeta de Pentaho:
 
 ```bash
-Pan.bat /file:C:\ruta\al\proyecto\etl\ETL_INI_limpieza_qedu.ktr /level:Basic /param:DB_PORT=3307
+Pan.bat /file:C:\ruta\al\proyecto\etl\ETL_INI_limpieza_qedu.ktr /level:Basic "/param:DB_PORT=3307"
 ```
+
+Los parámetros van entre comillas: sin ellas, Windows parte `/param:DB_PORT=3307` por el `=` y Pentaho no lo reconoce.
 
 **Por qué hay un paso en Python antes del ETL de la UA.** El informe solo se publica en PDF y Pentaho no tiene ningún paso que lea tablas de un PDF. `scripts/extraer_tablas_informe_ua.py` copia las celdas tal como están escritas a `data/raw/ua/informe_ua_2025_tablas.csv`, sin limpiar nada; solo deshace la celda combinada del centro, que abarca varias filas. Toda la limpieza se hace en Pentaho.
 
@@ -122,7 +124,7 @@ Si un paso falla, se marca la ejecución como fallida, se escribe el error en el
 Cada transformación de carga abre una fila en `ctl_etl_ejecucion` y su identificador acompaña a cada hecho (`id_ejecucion`). Las filas a las que les falta alguna clave van a `data/processed/rechazos/*_sin_clave.csv`. En la última ejecución no ha faltado ninguna. Para ejecutar el job desde la carpeta de Pentaho:
 
 ```bash
-Kitchen.bat /file:C:\ruta\al\proyecto\etl\JOB_INI_empleo.kjb /level:Basic /param:DB_PORT=3307
+Kitchen.bat /file:C:\ruta\al\proyecto\etl\JOB_INI_empleo.kjb /level:Basic "/param:DB_PORT=3307"
 ```
 
 La tabla `data/reference/ambitos_univbase_isced.csv` guarda la jerarquía de estudios de UNIVbase (campo ISCED-F → ámbito). El campo de cada ámbito solo se deduce del orden de su tabla; la genera `py scripts/construir_ambitos_isced.py`.
@@ -137,8 +139,8 @@ Dos páginas interactivas, cada una un cuadro de mando con varios gráficos enla
 
 | Página | Preguntas | Gráficos | Para quién |
 |---|---|---|---|
-| `viz/v1_carreras_ua.html` | P1 y P2 | Ranking de las titulaciones de la UA por el indicador elegido (afiliación, sueldo, empleo de nivel universitario o diferencia con su ámbito en España), con la media del ámbito como referencia; dispersión entre nota de corte y empleo; meses hasta el primer empleo, con los grados poco fiables en gris | CU1, CU2 y CU3 |
-| `viz/v2_grado_frente_fp.html` | P3, P4 y P5 | Grado frente a FP por campo ISCED-F, en afiliación (España o Comunitat Valenciana) y sueldo (España); brecha entre mujeres y hombres en empleo o en sueldo; evolución por promoción, con el cambio de criterio de 2014-2015 marcado | CU1 a CU4 |
+| `viz/v1_carreras_ua.html` | P1 y P2 | Ranking de las titulaciones de la UA por el indicador elegido (afiliación, base media de cotización, empleo de nivel universitario o diferencia con su ámbito en España), con la media del ámbito como referencia; dispersión entre nota de corte y empleo; meses hasta el primer empleo, con los grados poco fiables en gris | CU1, CU2 y CU3 |
+| `viz/v2_grado_frente_fp.html` | P3, P4 y P5 | Grado frente a FP por campo ISCED-F, en afiliación (España o Comunitat Valenciana) y base media de cotización (solo España); brecha entre mujeres y hombres en empleo o en base de cotización; evolución por promoción, con el cambio de criterio de 2014-2015 marcado | CU1 a CU4 |
 
 `viz/generar_visualizaciones.py` lee las vistas de P1 a P5 con el rol de solo lectura (`SET ROLE rol_lectura`), guarda en `viz/datos/` los datos exactos que dibuja cada gráfico y escribe las dos páginas. Los textos con las conclusiones de cada página se calculan con esos mismos datos. Las dos visualizaciones responden a las cinco preguntas (métrica M8: 5 de 5).
 
@@ -187,7 +189,7 @@ py scripts/perfilar_datos.py
 
 **3. Almacén.** `docker compose up -d` crea MySQL 8.0 en el puerto 3307 con los scripts de `sql/`.
 
-**4. ETL.** Desde la carpeta de Pentaho: `Kitchen.bat /file:<ruta del proyecto>\etl\JOB_INI_empleo.kjb /level:Basic /param:DB_PORT=3307` (o abrir el job en Spoon y pulsar Run). Tarda unos 6 minutos.
+**4. ETL.** Desde la carpeta de Pentaho: `Kitchen.bat /file:<ruta del proyecto>\etl\JOB_INI_empleo.kjb /level:Basic "/param:DB_PORT=3307"` (o abrir el job en Spoon y pulsar Run). Tarda unos 6 minutos.
 
 **5. Datos enlazados, visualizaciones y comprobaciones:**
 

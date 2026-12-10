@@ -31,7 +31,7 @@
 
 | Tarea | Caso de uso | Pregunta que se lee | Página | Respuesta correcta |
 |---|---|---|---|---|
-| T1 | CU1 | «Te gusta la informática y dudas entre el grado y el ciclo superior. En España, a los cuatro años de terminar, ¿quién trabaja más y quién cobra más?» | v2 | El grado en las dos cosas: 87,95 % de afiliación frente al 77,3 % del ciclo de Informática y Comunicaciones; unos 37.500 € al año frente a unos 26.800 € |
+| T1 | CU1 | «Te gusta la informática y dudas entre el grado y el ciclo superior. En España, a los cuatro años de terminar, ¿quién trabaja más y quién cobra más?» | v2 | El grado en las dos cosas: 87,95 % de afiliación frente al 77,3 % del ciclo de Informática y Comunicaciones; unos 37.500 € al año de base media de cotización frente a unos 26.800 € |
 | T2 | CU1 | «Quieres estudiar Ingeniería Informática en la UA. ¿Qué nota de corte tuvo y qué porcentaje de sus titulados trabaja?» | v1 | Nota de corte 9,53 (curso 2024-2025); 89,04 % de afiliación |
 | T3 | CU2 | «Eres orientador. ¿Qué grado de la UA tiene más titulados trabajando?» | v1 | Ingeniería Robótica, con el 93,55 % |
 

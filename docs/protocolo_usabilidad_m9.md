@@ -41,9 +41,15 @@ Una respuesta cuenta como correcta si el dato se lee de la gráfica sin errores 
 
 | Persona | Perfil | T1 (s) | T1 correcta | T2 (s) | T2 correcta | T3 (s) | T3 correcta | Comentarios |
 |---|---|---|---|---|---|---|---|---|
-| P1 | | | | | | | | |
-| P2 | | | | | | | | |
-| P3 | | | | | | | | |
+| P1 | Familiar, 48 años | 49,93 | Sí | – | – | – | – | |
+| P2 | Estudiante de bachillerato, 17 años | – | – | 20,21 | Sí | – | – | |
+| P3 | Compañero de clase, 20 años | – | – | – | – | 18,55 | Sí | |
+
+### Resultado (11 de diciembre de 2026)
+
+Por falta de tiempo antes de la entrega, cada persona hizo **una sola tarea** en lugar de las tres: P1 hizo T1, P2 hizo T2 y P3 hizo T3. Las tres acertaron y tardaron menos de un minuto: 50 y 20 s en las tareas de CU1 y 19 s en la de CU2.
+
+Así que M9 se ha medido solo en parte: cada tarea la resolvió una persona, no tres. El resultado apunta a que se cumple el objetivo de menos de 60 s, pero con una muestra pequeña. En la memoria aparece tal cual: «Usabilidad (M9): tres personas ajenas resolvieron una tarea cada una en menos de un minuto (CU1: 50 y 20 s; CU2: 19 s).»
 
 ## 6. Cómo se calcula M9
 

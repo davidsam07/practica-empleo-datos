@@ -40,7 +40,7 @@
     </notepad>
     <notepad>
       <note>String matching: el mismo nombre se normaliza en QEDU, UNIVbase y Wikidata (&quot;Universitat de València (Estudi General)&quot; -&gt; VALENCIA).
-Wikidata llama &quot;Universidad Miguel Hernández&quot; a la UMH: la propuesta de Jaro-Winkler se revisó y está en la tabla de referencia.</note>
+Wikidata llama &quot;Universidad Miguel Hernández&quot; a la UMH: revisamos a mano la propuesta de Jaro-Winkler (tabla de referencia).</note>
       <xloc>64</xloc><yloc>800</yloc><width>760</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

@@ -1,11 +1,11 @@
-"""Construye la tabla de referencia que traduce los códigos de ámbito de QEDU
-a los ámbitos de UNIVbase y a su campo amplio ISCED-F 2013.
+"""Crea la tabla que traduce los códigos de ámbito de QEDU a los ámbitos de UNIVbase y a su
+campo amplio ISCED-F 2013.
 
-QEDU usa códigos de ámbito de tres cifras (480, 721...) y UNIVbase usa nombres
-(Informática, Medicina...). La correspondencia no se supone: se comprueba con
-los datos. QEDU publica la media nacional de cada ámbito para la promoción
-2019-2020 a los 4 años (data/raw/qedu/ambitos/), y esa base media de cotización
-tiene que coincidir con la de UNIVbase para el mismo ámbito, promoción y momento.
+El problema: QEDU usa códigos de tres cifras (480, 721...) y UNIVbase usa nombres (Informática,
+Medicina...). No damos por hecho que «480» sea «Informática» porque lo parezca: lo comprobamos
+con los datos. QEDU publica la media nacional de cada ámbito para la promoción 2019-2020 a los
+4 años (data/raw/qedu/ambitos/), y esa base media de cotización tiene que ser la misma que la de
+UNIVbase para el mismo ámbito, promoción y momento. Si coincide, la pareja es buena.
 
 Salida: data/reference/equivalencias_ambitos_qedu_univbase.csv
 
@@ -23,7 +23,7 @@ QEDU = RAIZ / "data" / "raw" / "qedu" / "ambitos"
 UNIVBASE = RAIZ / "data" / "raw" / "univbase"
 SALIDA = RAIZ / "data" / "reference" / "equivalencias_ambitos_qedu_univbase.csv"
 PROMOCION, MOMENTO = "2019-2020", "4 años"
-TOLERANCIA = 0.015  # las dos fuentes redondean a céntimos
+TOLERANCIA = 0.015  # un poco de margen: las dos fuentes redondean a céntimos
 
 
 def numero(v):
@@ -37,7 +37,7 @@ def numero(v):
 
 
 def univbase_nacional(carpeta, fichero, columna_indicador, indicador):
-    """Valor nacional (todas las universidades) por ámbito para la promoción y el momento fijados."""
+    """Valor de toda España (todas las universidades) de cada ámbito, para la promoción y el momento fijados."""
     valores, campos, campo_actual = {}, {}, None
     with gzip.open(UNIVBASE / carpeta / fichero, "rt", encoding="utf-8-sig") as fh:
         lector = csv.DictReader(fh, delimiter=";")
@@ -50,7 +50,7 @@ def univbase_nacional(carpeta, fichero, columna_indicador, indicador):
                 continue
             ambito = fila["Ámbito de estudio"]
             valores[ambito] = numero(fila["Total"])
-    # El campo ISCED-F de cada ámbito es la última cabecera "NN - Nombre" que lo precede en la fuente
+    # El campo ISCED-F de un ámbito es la última cabecera "NN - Nombre" que aparece antes que él en la fuente
     for ambito in valores:
         if ambito[:2].isdigit() and " - " in ambito:
             campo_actual = ambito.split(" - ", 1)
@@ -66,7 +66,7 @@ def main():
     filas = []
     for fichero in sorted(QEDU.glob("*_G.json")):
         codigo = fichero.name.split("_")[0]
-        if codigo == "000":  # media de todos los ámbitos
+        if codigo == "000":  # el 000 es la media de todos los ámbitos, no un ámbito: se salta
             continue
         datos = json.loads(fichero.read_text(encoding="utf-8"))
         total = next(x for x in datos if x["sexo"] == "Ambos sexos")

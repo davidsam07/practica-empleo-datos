@@ -1,5 +1,5 @@
-# Reglas de calidad (SHACL) que deben cumplir las tripletas generadas por rdf/generar_rdf.py.
-# Las comprueba rdf/validar_rdf.py con pyshacl.
+# Reglas de calidad (SHACL): lo que tienen que cumplir las tripletas que crea rdf/generar_rdf.py
+# (campos obligatorios, rangos...). Las comprueba rdf/validar_rdf.py con pyshacl.
 @prefix sh:     <http://www.w3.org/ns/shacl#> .
 @prefix schema: <https://schema.org/> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .

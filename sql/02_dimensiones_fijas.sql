@@ -1,6 +1,6 @@
 -- =====================================================================
--- Miembros fijos de las dimensiones pequeñas. Estudios y universidades
--- los carga Pentaho a partir de los datos (apartado 4).
+-- Los valores fijos de las dimensiones pequeñas, que no dependen de los datos.
+-- Los estudios y las universidades no van aquí: los carga Pentaho (apartado 4).
 -- =====================================================================
 SET NAMES utf8mb4;
 USE almacen_empleo;

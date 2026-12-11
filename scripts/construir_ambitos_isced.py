@@ -1,10 +1,11 @@
 """Crea data/reference/ambitos_univbase_isced.csv: la jerarquía de estudios de UNIVbase.
 
-UNIVbase publica los estudios como una lista con sangría: primero "Todos los ámbitos", luego cada
-campo amplio ISCED-F 2013 ("06 - Informática") seguido de sus ámbitos ("Informática"). El campo de
-cada ámbito solo se deduce de ese orden, que Pentaho no conserva al agrupar, así que la jerarquía
-se guarda una vez como tabla de referencia. Se añade el código de ámbito que usa QEDU, tomado de
-data/reference/equivalencias_ambitos_qedu_univbase.csv (comprobado con los datos).
+UNIVbase publica los estudios como una lista con sangría: primero "Todos los ámbitos", después
+cada campo amplio ISCED-F 2013 ("06 - Informática") y debajo sus ámbitos ("Informática"). O sea,
+a qué campo pertenece un ámbito solo se sabe por el orden de las filas. Pentaho pierde ese orden
+al agrupar, así que guardamos la jerarquía una vez como tabla de referencia. También le añadimos
+el código de ámbito que usa QEDU, sacado de data/reference/equivalencias_ambitos_qedu_univbase.csv
+(que está comprobado con los datos).
 
 Uso (desde la raíz del proyecto):
     py scripts/construir_ambitos_isced.py

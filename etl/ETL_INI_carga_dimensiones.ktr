@@ -29,8 +29,8 @@
   </info>
   <notepads>
     <notepad>
-      <note>Dimensiones de tipo 1: Insert / update busca cada miembro por su clave natural (nivel educativo, nivel de la jerarquía y clave
-de origen). Si no existe lo inserta y MySQL le da la clave subrogada; si existe, actualiza sus atributos. Repetir la carga no duplica.</note>
+      <note>Dimensiones de tipo 1 (los cambios se sobrescriben): Insert / update busca cada miembro por su clave natural (nivel educativo,
+nivel de la jerarquía y clave de origen). Si no está, lo inserta y MySQL le da la clave subrogada; si está, lo actualiza. No duplica.</note>
       <xloc>64</xloc><yloc>0</yloc><width>760</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -39,8 +39,8 @@ de origen). Si no existe lo inserta y MySQL le da la clave subrogada; si existe,
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Estudios de grado: la jerarquía de UNIVbase (campo ISCED-F -&gt; ámbito) sale de una tabla de referencia; cada titulación hereda el
-campo de sus ámbitos si todos son del mismo. FP: la familia toma su campo ISCED-F de la tabla de referencia de familias.</note>
+      <note>Estudios de grado: la jerarquía de UNIVbase (campo ISCED-F -&gt; ámbito) sale de una tabla de referencia, y cada titulación hereda
+el campo de sus ámbitos si todos son del mismo. FP: cada familia toma su campo ISCED-F de la tabla de referencia de familias.</note>
       <xloc>864</xloc><yloc>352</yloc><width>720</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

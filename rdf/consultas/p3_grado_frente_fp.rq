@@ -1,6 +1,6 @@
 # P3: grado universitario frente a FP de grado superior en el mismo campo ISCED-F
-# (España, promoción 2019-2020, cuatro años después). El enlace es el vocabulario controlado:
-# el campo del grado y la familia de FP apuntan al mismo término ISCED-F con skos:broader.
+# (España, promoción 2019-2020, cuatro años después). Lo que los une es el vocabulario
+# controlado: el campo del grado y la familia de FP apuntan al mismo término ISCED-F con skos:broader.
 PREFIX schema: <https://schema.org/>
 PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
 PREFIX var:    <http://example.org/empleo/variable/>

@@ -29,9 +29,9 @@
   </info>
   <notepads>
     <notepad>
-      <note>Valores atípicos (bases de cotización): se marcan, no se borran. Dos reglas: menos de 9.000 euros al año
-a jornada completa es imposible; y por grupo (nivel, indicador, momento), fuera de Q1 - 3 RIQ o Q3 + 3 RIQ.
-Validación: el Data validator comprueba las reglas del dominio; lo que no las cumple va a un fichero.</note>
+      <note>Valores atípicos (bases de cotización): se marcan, no se borran, porque pueden ser reales. Hay dos reglas:
+menos de 9.000 euros al año a jornada completa es imposible; y, en su grupo (nivel, indicador, momento),
+quedar fuera de Q1 - 3 RIQ o Q3 + 3 RIQ. Validación: el Data validator aparta en un fichero lo que no cuadra.</note>
       <xloc>2624</xloc><yloc>464</yloc><width>640</width><heigth>56</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -40,8 +40,8 @@ Validación: el Data validator comprueba las reglas del dominio; lo que no las c
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>String matching: tras normalizar (mayúsculas, sin tildes ni llamadas a nota) casi todos los ciclos coinciden.
-Los que no, se comparan con Jaro-Winkler y las propuestas se revisan a mano: la puntuación sola no basta,
+      <note>String matching: al normalizar (mayúsculas, sin tildes ni llamadas a nota) casi todos los ciclos coinciden.
+Los que no, se comparan con Jaro-Winkler y revisamos las propuestas a mano: fiarse solo de la puntuación no vale,
 porque dos ciclos distintos llegan a 0,91 y una abreviatura correcta se queda en 0,81.
 Tabla de referencia: data/reference/equivalencias_ciclos_fp.csv guarda las parejas aprobadas y el ETL las aplica.</note>
       <xloc>704</xloc><yloc>448</yloc><width>700</width><heigth>72</heigth>

@@ -1,10 +1,10 @@
-"""Extrae de QEDU (Ministerio de Ciencia, Innovación y Universidades) los datos
-de inserción laboral por titulación de una universidad.
+"""Saca de QEDU los datos de empleo de cada titulación de una universidad.
 
-QEDU no ofrece una API documentada: este script usa el mismo servicio JSON que
-consume su web (https://www.ciencia.gob.es/qedu.html). Como puede cambiar sin
-aviso, cada respuesta se guarda tal cual en data/raw/qedu/ para que la
-extracción sea reproducible aunque el servicio deje de funcionar.
+QEDU es la web del Ministerio de Ciencia, Innovación y Universidades para elegir carrera. No tiene
+una API oficial, así que usamos el mismo servicio JSON que usa su propia web
+(https://www.ciencia.gob.es/qedu.html). Como puede cambiar sin avisar, cada respuesta se guarda
+tal cual en data/raw/qedu/: si el servicio deja de funcionar, la extracción se puede repetir
+igual con lo que hay guardado.
 
 Uso (desde la raíz del proyecto):
     py scripts/extraer_qedu.py                 # Universidad de Alicante (código 001)
@@ -35,12 +35,12 @@ def nueva_sesion():
 
 
 def consultar(sesion, datos, destino, pausa):
-    """Hace una petición al servicio y guarda la respuesta original en destino."""
+    """Hace una petición al servicio y guarda la respuesta tal cual en destino."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     r = sesion.post(URL, data=datos, timeout=60)
     r.raise_for_status()
     destino.write_bytes(r.content)
-    time.sleep(pausa)  # no saturar el servidor del ministerio
+    time.sleep(pausa)  # una pausa entre peticiones, para no saturar el servidor del ministerio
     texto = r.content.decode("utf-8").strip()
     return json.loads(texto) if texto else None
 
@@ -85,7 +85,7 @@ def main():
         print(f"  [{i}/{len(titulaciones)}] {t['titulacion']}: "
               f"{'con' if ins else 'SIN'} datos de inserción")
 
-        # Los valores se guardan tal y como llegan: la limpieza se hace en Pentaho
+        # Los valores se guardan tal y como llegan: limpiarlos es trabajo de Pentaho
         filas.append({
             "cod_titulacion": t["codTitula"],
             "titulacion": t["titulacion"],

@@ -29,10 +29,10 @@
   </info>
   <notepads>
     <notepad>
-      <note>Procesamiento de texto: una expresión regular detecta los dobles grados (PCEO) y otra quita &quot;Grado en&quot; para el nombre corto.
-Splitting: el curso de oferta 2025-2026 se separa en año de inicio y de fin.
+      <note>Procesamiento de texto: una expresión regular encuentra los dobles grados (PCEO) y otra quita &quot;Grado en&quot; para el nombre corto.
+Splitting: el curso de oferta 2025-2026 se parte en año de inicio y año de fin.
 Binning: la tasa de empleo, el sueldo y la nota de corte se agrupan en tramos (Number range).
-One-hot: la universidad pasa a tres columnas 0/1 (es_ua, es_umh, es_uv).</note>
+One-hot: la universidad pasa a tres columnas de 0 y 1 (es_ua, es_umh, es_uv).</note>
       <xloc>64</xloc><yloc>32</yloc><width>760</width><heigth>72</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -41,8 +41,8 @@ One-hot: la universidad pasa a tres columnas 0/1 (es_ua, es_umh, es_uv).</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Normalización: Min-Max = (x - mín) / (máx - mín), entre 0 y 1; Z-score = (x - media) / desviación.
-Índice de empleo = media del Min-Max de la tasa de empleo y del sueldo: ordena las titulaciones de 0 a 1.</note>
+      <note>Normalización: Min-Max = (x - mín) / (máx - mín) deja todo entre 0 y 1; Z-score = (x - media) / desviación.
+Índice de empleo: la media del Min-Max de la tasa de empleo y del sueldo; ordena las titulaciones de 0 a 1.</note>
       <xloc>1344</xloc><yloc>400</yloc><width>640</width><heigth>48</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -51,9 +51,9 @@ One-hot: la universidad pasa a tres columnas 0/1 (es_ua, es_umh, es_uv).</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Tabla puente: un doble grado con dos ámbitos (380,319) se separa en dos filas y cada una pesa 1/2.
-Si las dos carreras tienen el mismo ámbito (440,440) queda una sola fila, que pesa 1.
-La tabla de referencia traduce cada código de QEDU al ámbito y al campo ISCED-F de UNIVbase.</note>
+      <note>Tabla puente: un doble grado con dos ámbitos (380,319) se parte en dos filas, y cada una pesa 1/2.
+Si las dos carreras son del mismo ámbito (440,440), queda una sola fila que pesa 1.
+La tabla de referencia traduce cada código de QEDU a su ámbito y su campo ISCED-F de UNIVbase.</note>
       <xloc>64</xloc><yloc>400</yloc><width>640</width><heigth>48</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

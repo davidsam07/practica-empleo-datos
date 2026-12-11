@@ -1,22 +1,23 @@
 -- =====================================================================
 -- Almacén de datos: empleo tras estudiar (universidad frente a FP)
--- SGBD: MySQL 8.0 (InnoDB, utf8mb4)
+-- Base de datos: MySQL 8.0 (InnoDB, utf8mb4)
 --
--- Diseño dimensional (Kimball) en constelación de hechos:
---   * hecho_*  : hecho base, al nivel más detallado que publica cada fuente.
---   * agg_*    : agregados de nivel superior. Las fuentes solo publican tasas
---                y medias (medidas no aditivas) y no dan los recuentos, así que
---                los niveles superiores no se pueden recalcular: se guardan tal
---                como se publican, una tabla por nivel de agregación.
---   * dim_*    : dimensiones conformadas, compartidas por todos los hechos.
---   * puente_* : tabla puente para la relación muchos a muchos titulación-ámbito.
---   * ctl_*    : auditoría de las cargas de Pentaho.
+-- Seguimos el modelo dimensional de Kimball, con varios hechos que comparten
+-- dimensiones (una constelación). El prefijo dice qué es cada tabla:
+--   * hecho_*  : los hechos, con todo el detalle que da cada fuente.
+--   * agg_*    : los agregados (por comunidad, por España...). Las fuentes solo
+--                dan tasas y medias, sin el número de personas, así que no se
+--                pueden recalcular desde el detalle: los guardamos tal como se
+--                publican, una tabla por nivel.
+--   * dim_*    : las dimensiones, compartidas por todos los hechos.
+--   * puente_* : la tabla puente, porque un doble grado tiene dos ámbitos.
+--   * ctl_*    : la auditoría, es decir, el registro de cada carga de Pentaho.
 --
 -- Bases de datos:
---   almacen_empleo : modelo dimensional, auditoría y vistas
---   staging_empleo : tablas de aterrizaje de Pentaho (las crea sql/05_staging.sql)
+--   almacen_empleo : el modelo dimensional, la auditoría de cargas y las vistas
+--   staging_empleo : las tablas intermedias de Pentaho (las crea sql/05_staging.sql)
 --
--- El script se puede volver a ejecutar: borra las tablas y las crea de nuevo.
+-- Se puede ejecutar las veces que haga falta: borra las tablas y las vuelve a crear.
 -- =====================================================================
 SET NAMES utf8mb4;
 
@@ -34,8 +35,8 @@ DROP TABLE IF EXISTS hecho_encuesta_ua, hecho_titulacion,
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------------
--- AUDITORÍA: cada ejecución de Pentaho deja una fila y cada fila rechazada,
--- su motivo. De aquí salen las métricas M3 (registros válidos) y M4 (fidelidad).
+-- AUDITORÍA DE CARGAS: cada ejecución de Pentaho deja aquí una fila, y cada fila
+-- rechazada, su motivo. De aquí sale la métrica M3 (hechos cargados frente a esperados).
 -- ---------------------------------------------------------------------
 CREATE TABLE ctl_etl_ejecucion (
     id_ejecucion     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -67,8 +68,8 @@ CREATE TABLE ctl_etl_rechazo (
 -- DIMENSIONES
 -- ---------------------------------------------------------------------
 
--- Tiempo: curso académico. Dimensión de rol múltiple: según la tabla de hechos
--- es la promoción (curso en que terminan), el curso de oferta o el de la nota de corte.
+-- Tiempo: el curso académico. La misma tabla hace varios papeles según el hecho:
+-- la promoción (el curso en que terminan), el curso de la oferta o el de la nota de corte.
 -- Jerarquía: curso -> serie de medida de UNIVbase.
 CREATE TABLE dim_curso (
     id_curso        SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -82,7 +83,7 @@ CREATE TABLE dim_curso (
     CONSTRAINT ck_curso_anio CHECK (anio_inicio BETWEEN 2000 AND 2100)
 ) ENGINE = InnoDB COMMENT = 'Dimensión tiempo (curso académico), con roles de promoción, curso de oferta y curso de nota de corte';
 
--- Momento de la medida: años desde que terminaron. Jerarquía: años -> plazo.
+-- Momento de la medida: cuántos años han pasado desde que terminaron. Jerarquía: años -> plazo.
 CREATE TABLE dim_momento (
     id_momento      TINYINT UNSIGNED NOT NULL COMMENT 'Años desde el egreso (0 = antes de terminar)',
     descripcion     VARCHAR(30) NOT NULL,
@@ -101,8 +102,8 @@ CREATE TABLE dim_sexo (
     UNIQUE KEY uq_sexo_codigo (codigo)
 ) ENGINE = InnoDB;
 
--- Comunidades autónomas (código INE) y las agrupaciones que usan las fuentes.
--- El nivel superior (España) no tiene fila: corresponde a las tablas agg_*_espana.
+-- Comunidades autónomas (con su código INE) y las agrupaciones que usan las fuentes.
+-- España no tiene fila aquí: sus datos están en las tablas agg_*_espana.
 CREATE TABLE dim_territorio (
     id_territorio   TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     codigo_ine      CHAR(2) COMMENT 'Nulo en las agrupaciones',
@@ -114,7 +115,8 @@ CREATE TABLE dim_territorio (
     UNIQUE KEY uq_territorio_nombre (nombre)
 ) ENGINE = InnoDB;
 
--- Dimensión basura: combinaciones de titularidad y modalidad (incluido el total)
+-- Dimensión basura (junk): junta en una sola tabla las combinaciones de titularidad y
+-- modalidad, total incluido, en vez de tener dos dimensiones diminutas.
 CREATE TABLE dim_tipo_universidad (
     id_tipo         TINYINT UNSIGNED NOT NULL,
     titularidad     ENUM('Total', 'Pública', 'Privada') NOT NULL,
@@ -123,8 +125,8 @@ CREATE TABLE dim_tipo_universidad (
     UNIQUE KEY uq_tipo (titularidad, modalidad)
 ) ENGINE = InnoDB;
 
--- Universidades. Jerarquía (grafo): universidad -> comunidad autónoma -> España
--- y universidad -> tipo (titularidad y modalidad).
+-- Universidades. Desde una universidad se puede subir por dos caminos:
+-- universidad -> comunidad autónoma -> España, y universidad -> tipo (titularidad y modalidad).
 CREATE TABLE dim_universidad (
     id_universidad  SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
     nombre          VARCHAR(120) NOT NULL COMMENT 'Nombre normalizado',
@@ -149,12 +151,13 @@ CREATE TABLE dim_universidad (
     CONSTRAINT ck_universidad_coordenadas CHECK (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180)
 ) ENGINE = InnoDB;
 
--- Estudios. Jerarquía generalizada: el camino depende de la categoría.
---   Grado: titulación -> ámbito -> campo ISCED-F -> todos (titulación-ámbito es
---          no estricta: los dobles grados tienen dos ámbitos, ver la tabla puente)
+-- Estudios. Jerarquía generalizada: el camino hacia arriba depende de si es grado o FP.
+--   Grado: titulación -> ámbito -> campo ISCED-F -> todos (un doble grado tiene dos
+--          ámbitos, así que este paso no es estricto: ver la tabla puente)
 --   FP:    ciclo -> familia profesional -> campo ISCED-F -> todos
--- El campo amplio ISCED-F 2013 es el nivel común que permite comparar grado y FP.
--- Cada fila es un miembro de un nivel; nivel_jerarquia indica cuál.
+-- Los dos caminos se juntan en el campo amplio ISCED-F 2013, y por eso es el nivel
+-- que nos deja comparar grado y FP.
+-- Cada fila es un miembro de un nivel; nivel_jerarquia dice de cuál.
 CREATE TABLE dim_estudio (
     id_estudio          SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
     nivel_educativo     ENUM('Grado universitario', 'FP grado superior', 'FP grado medio') NOT NULL,
@@ -170,8 +173,8 @@ CREATE TABLE dim_estudio (
     KEY ix_estudio_isced (campo_isced_codigo)
 ) ENGINE = InnoDB;
 
--- Puente para la jerarquía no estricta titulación -> ámbito (dobles grados).
--- factor_peso reparte la titulación entre sus ámbitos; por titulación suman 1.
+-- Tabla puente para los dobles grados, que pertenecen a dos ámbitos a la vez.
+-- factor_peso reparte la titulación entre sus ámbitos (1/2 y 1/2): por titulación suman 1.
 CREATE TABLE puente_titulacion_ambito (
     id_titulacion   SMALLINT UNSIGNED NOT NULL,
     id_ambito       SMALLINT UNSIGNED NOT NULL,
@@ -184,13 +187,13 @@ CREATE TABLE puente_titulacion_ambito (
 ) ENGINE = InnoDB COMMENT = 'Tabla puente con factor de peso: una titulación puede pertenecer a varios ámbitos';
 
 -- ---------------------------------------------------------------------
--- HECHOS DE UNIVERSIDAD (UNIVbase). Constelación por nivel territorial:
+-- HECHOS DE UNIVERSIDAD (UNIVbase). Una tabla por nivel territorial:
 --   universidad (base) -> comunidad autónoma (agg) -> España (agg)
--- Medidas no aditivas (tasas y medias). El porcentaje de temporales no se
--- guarda porque es 100 - pct_indefinidos: se calcula en las vistas.
+-- Son tasas y medias, así que no se suman. El porcentaje de temporales no se
+-- guarda porque es 100 - pct_indefinidos: lo calculan las vistas.
 -- ---------------------------------------------------------------------
 
--- Grano: promoción x años desde el egreso x sexo x estudio x universidad
+-- Grano (qué es cada fila): promoción x años desde que terminaron x sexo x estudio x universidad
 CREATE TABLE hecho_insercion_universidad (
     id_promocion        SMALLINT UNSIGNED NOT NULL COMMENT 'Curso en que terminaron (rol de dim_curso)',
     id_momento          TINYINT  UNSIGNED NOT NULL,
@@ -254,7 +257,7 @@ CREATE TABLE agg_insercion_comunidad (
 ) ENGINE = InnoDB COMMENT = 'Agregado de inserción universitaria por comunidad autónoma (UNIVbase)';
 
 -- Grano: promoción x años x sexo x estudio x tipo de universidad (toda España).
--- Es el único nivel con 1 a 4 años, tasa media y tramos de base de cotización.
+-- Es el único nivel que tiene de 1 a 4 años, la tasa media y los tramos de base de cotización.
 CREATE TABLE agg_insercion_espana (
     id_promocion        SMALLINT UNSIGNED NOT NULL,
     id_momento          TINYINT  UNSIGNED NOT NULL,
@@ -298,7 +301,8 @@ CREATE TABLE agg_insercion_espana (
 ) ENGINE = InnoDB COMMENT = 'Agregado de inserción universitaria para toda España (UNIVbase)';
 
 -- ---------------------------------------------------------------------
--- HECHOS DE FP (EDUCAbase). La fuente publica cortes ya agregados:
+-- HECHOS DE FP (EDUCAbase). La fuente ya da los datos agregados de tres formas, y
+-- cada una va a su tabla:
 --   ciclo (base, España, ambos sexos) -> familia x sexo (España) -> familia x comunidad
 -- ---------------------------------------------------------------------
 
@@ -387,10 +391,10 @@ CREATE TABLE agg_insercion_fp_comunidad (
 ) ENGINE = InnoDB COMMENT = 'Agregado de inserción en FP por familia y comunidad autónoma (EDUCAbase)';
 
 -- ---------------------------------------------------------------------
--- OFERTA DE TITULACIONES (QEDU). Foto fija del curso de oferta; los datos de
--- empleo son de la promoción 2019-2020 a los 4 años. Comprobado con UNIVbase:
--- la media de cada ámbito en QEDU coincide con la tasa de afiliación MEDIA y
--- con la base media de cotización de UNIVbase para esa promoción y momento.
+-- OFERTA DE TITULACIONES (QEDU). Es una foto del curso de oferta; los datos de
+-- empleo son de la promoción 2019-2020 a los 4 años. Lo comprobamos con UNIVbase:
+-- la media de cada ámbito en QEDU es la misma que la tasa de afiliación MEDIA y
+-- que la base media de cotización de UNIVbase para esa promoción y momento.
 -- ---------------------------------------------------------------------
 CREATE TABLE hecho_titulacion (
     id_estudio              SMALLINT UNSIGNED NOT NULL COMMENT 'Titulación',
@@ -441,7 +445,8 @@ CREATE TABLE hecho_titulacion (
 -- ---------------------------------------------------------------------
 -- ENCUESTA DE INSERCIÓN DE LA UA. Grano: plan de estudios de la UA x edición.
 -- Un mismo grado puede tener dos planes (Relaciones Laborales en Alicante, C104,
--- y en Elda, C404): el código de plan es una dimensión degenerada.
+-- y en Elda, C404), así que el código de plan se guarda en el propio hecho, sin
+-- tabla de dimensión: es lo que se llama una dimensión degenerada.
 -- ---------------------------------------------------------------------
 CREATE TABLE hecho_encuesta_ua (
     id_estudio              SMALLINT UNSIGNED NOT NULL,

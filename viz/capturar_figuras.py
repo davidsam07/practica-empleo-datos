@@ -1,10 +1,10 @@
-"""Figuras 6.1 y 6.2 de la memoria: capturas de las dos visualizaciones.
+"""Saca las figuras 6.1 y 6.2 de la memoria: capturas de las dos visualizaciones.
 
-Sirve la carpeta viz en un servidor local temporal, abre cada página con Chrome sin ventana
-(a doble resolución) y recorta los gráficos que salen en la memoria:
+Levanta un servidor local temporal con la carpeta viz, abre cada página con Chrome sin ventana
+(a doble resolución, para que se vea nítida) y recorta los gráficos que salen en la memoria:
   docs/figuras/fig_6_1_visualizacion_carreras_ua.png      ranking y dispersión de P1
   docs/figuras/fig_6_2_visualizacion_grado_frente_fp.png  comparación de grado y FP de P3
-Requisitos: Google Chrome, Pillow y conexión a Internet (Vega-Lite llega desde un CDN).
+Hace falta Google Chrome, Pillow y conexión a internet (Vega-Lite se carga desde un CDN).
 Antes hay que generar las páginas con py viz/generar_visualizaciones.py.
 Uso: py viz/capturar_figuras.py
 """
@@ -37,7 +37,7 @@ def capturar(url, alto, salida):
 
 
 def recorte(im, x0, y0, x1, y1):
-    """Coordenadas en píxeles de la página a 1280 de ancho."""
+    """Coordenadas del recorte, en píxeles de la página a 1280 de ancho."""
     return im.crop((x0 * ESCALA, y0 * ESCALA, x1 * ESCALA, y1 * ESCALA))
 
 

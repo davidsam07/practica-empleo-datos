@@ -1,12 +1,12 @@
-"""Descarga de EDUCAbase (Ministerio de Educación, FP y Deportes) las tablas de
-la Estadística de inserción laboral de las personas graduadas en FP.
+"""Descarga de EDUCAbase (Ministerio de Educación, FP y Deportes) las tablas de la estadística
+de inserción laboral de las personas que terminan FP.
 
-Para cada carpeta temática lee el índice de tablas publicado y descarga el CSV
-de cada una sin modificarlo en data/raw/fp/<carpeta>/. Además genera
-data/raw/fp/indice_tablas.csv con el título, la URL y la fecha de descarga.
+Para cada carpeta lee el índice de tablas que publica el ministerio y baja el CSV de cada una,
+sin tocarlo, a data/raw/fp/<carpeta>/. También crea data/raw/fp/indice_tablas.csv con el título,
+la URL y la fecha de descarga de cada tabla, para saber siempre de dónde sale cada fichero.
 
-Carpetas: afil (afiliación), bcc (bases de cotización), indef (contratos
-indefinidos). Niveles: 1 = grado básico, 2 = grado medio, 3 = grado superior.
+Carpetas: afil (afiliación), bcc (bases de cotización) e indef (contratos indefinidos).
+Niveles: 1 = grado básico, 2 = grado medio y 3 = grado superior.
 
 Uso (desde la raíz del proyecto):
     py scripts/descargar_fp.py                     # grado medio y superior
@@ -32,7 +32,7 @@ RAW = RAIZ / "data" / "raw" / "fp"
 
 
 class EnlacesTablas(HTMLParser):
-    """Recoge (tabla, título) de los enlaces a ficheros .px del índice."""
+    """Va recogiendo (tabla, título) de cada enlace a un fichero .px del índice."""
 
     def __init__(self):
         super().__init__()
@@ -77,7 +77,7 @@ def main():
             url = CSV_URL.format(carpeta=carpeta, tabla=tabla)
             destino = RAW / carpeta / f"{tabla}.csv"
             destino.parent.mkdir(parents=True, exist_ok=True)
-            # El servidor declara ISO-8859-15 pero sirve UTF-8 con BOM: se guardan los bytes tal cual
+            # El servidor dice que manda ISO-8859-15, pero en realidad manda UTF-8 con BOM: guardamos los bytes tal cual
             d = s.get(url, params={"nocab": "1"}, timeout=120)
             d.raise_for_status()
             destino.write_bytes(d.content)

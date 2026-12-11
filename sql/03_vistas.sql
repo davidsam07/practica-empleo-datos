@@ -1,8 +1,8 @@
 -- =====================================================================
--- Capa de presentación: una vista por pregunta del proyecto (P1-P5) y
--- las vistas de control de calidad (v_ctl_*).
--- Las visualizaciones (apartado 6) leen de estas vistas, no de las tablas.
--- Las medidas son no aditivas: las vistas no las suman. Solo las combinan
+-- Lo que se consulta: una vista por cada pregunta del proyecto (P1-P5) y
+-- unas vistas para vigilar la calidad (v_ctl_*).
+-- Las visualizaciones (apartado 6) leen de aquí, nunca de las tablas.
+-- Como todo son tasas y medias, las vistas no suman nada: solo las combinan
 -- con un factor de peso explícito (dobles grados) o calculan diferencias.
 -- =====================================================================
 SET NAMES utf8mb4;
@@ -10,7 +10,7 @@ USE almacen_empleo;
 
 -- P1 / CU1, CU2, CU3: cada titulación con su empleo, su nota de corte y la media
 -- de su ámbito en España para la misma promoción y momento. Los dobles grados
--- se comparan con la media de sus ámbitos ponderada con la tabla puente.
+-- se comparan con la media de sus dos ámbitos, pesada con la tabla puente.
 CREATE OR REPLACE VIEW v_titulaciones AS
 SELECT u.nombre                         AS universidad,
        e.nombre                         AS titulacion,
@@ -72,11 +72,11 @@ JOIN dim_estudio e ON e.id_estudio = f.id_estudio
 JOIN dim_curso cd  ON cd.id_curso = f.id_promocion_desde
 JOIN dim_curso ch  ON ch.id_curso = f.id_promocion_hasta;
 
--- P3 / CU1, CU2: grado frente a FP de grado superior, emparejados por campo
--- ISCED-F, promoción y años desde que terminaron (operación drill-across).
---   * España: las dos fuentes publican la tasa de afiliación media (mismo indicador).
---   * Comunitat Valenciana: por comunidad, UNIVbase da la tasa de marzo y EDUCAbase
---     solo la media anual. Se muestran juntas, pero marcadas como indicadores distintos.
+-- P3 / CU1, CU2: grado frente a FP de grado superior. Se emparejan los dos hechos
+-- por campo ISCED-F, promoción y años desde que terminaron (un drill-across).
+--   * España: las dos fuentes dan la tasa de afiliación media, así que se comparan directamente.
+--   * Comunitat Valenciana: por comunidad, UNIVbase solo da la tasa de marzo y EDUCAbase
+--     solo la media anual. Salen juntas, pero cada fila dice qué indicador es.
 CREATE OR REPLACE VIEW v_grado_frente_fp AS
 WITH grado_es AS (
     SELECT e.campo_isced_codigo, e.campo_isced_nombre, f.id_promocion, f.id_momento,
@@ -147,7 +147,7 @@ JOIN fp_cv fp ON fp.campo_isced_codigo = g.campo_isced_codigo
 JOIN dim_curso c   ON c.id_curso = g.id_promocion
 JOIN dim_momento m ON m.id_momento = g.id_momento;
 
--- P4 / CU4: diferencia entre mujeres y hombres (pivotado de la dimensión sexo).
+-- P4 / CU4: diferencia entre mujeres y hombres (la dimensión sexo pasa a columnas).
 -- brecha_tasa: puntos de diferencia; brecha_base_pct: cuánto menos cobran ellas, en %.
 CREATE OR REPLACE VIEW v_brecha_genero AS
 SELECT b.*,
@@ -197,7 +197,7 @@ FROM (
 ) AS b;
 
 -- P5 / CU3: evolución por promoción. Marca las promociones anteriores al cambio de
--- criterio de UNIVbase (2014-2015), que no son comparables con las posteriores.
+-- criterio de UNIVbase (2014-2015), que no se pueden comparar con las de después.
 CREATE OR REPLACE VIEW v_evolucion AS
 SELECT 'Grado universitario' AS nivel, u.nombre AS ambito_territorial,
        e.nombre AS estudio, e.nivel_jerarquia, c.curso AS promocion, c.anio_inicio,
@@ -231,7 +231,7 @@ JOIN dim_sexo s    ON s.id_sexo = f.id_sexo AND s.es_total
 JOIN dim_estudio e ON e.id_estudio = f.id_estudio
 JOIN dim_curso c   ON c.id_curso = f.id_promocion;
 
--- Control M3: registros válidos de cada carga
+-- Control M3: en cada carga, qué porcentaje de los hechos esperados desde staging llegó al almacén
 CREATE OR REPLACE VIEW v_ctl_calidad_cargas AS
 SELECT fuente, proceso, inicio, filas_leidas, filas_vacias, filas_cargadas, filas_rechazadas,
        ROUND(100 * filas_cargadas / NULLIF(CAST(filas_leidas AS SIGNED) - CAST(filas_vacias AS SIGNED), 0), 2)
@@ -239,8 +239,8 @@ SELECT fuente, proceso, inicio, filas_leidas, filas_vacias, filas_cargadas, fila
        estado
 FROM ctl_etl_ejecucion;
 
--- Control de la tabla puente: titulaciones sin ámbito, con pesos que no suman 1
--- o enlazadas con algo que no es un ámbito. Debe salir vacía tras cada carga.
+-- Control de la tabla puente: busca titulaciones sin ámbito, con pesos que no suman 1
+-- o enlazadas con algo que no es un ámbito. Si todo va bien, sale vacía.
 CREATE OR REPLACE VIEW v_ctl_puente_incoherente AS
 SELECT t.id_estudio, t.nombre AS titulacion,
        SUM(pu.factor_peso)                AS suma_pesos,

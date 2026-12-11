@@ -1,4 +1,4 @@
-# Enriquecimiento: universidades con su enlace a Wikidata (owl:sameAs), coordenadas y año de fundación
+# Enriquecimiento: cada universidad con su enlace a Wikidata (owl:sameAs), sus coordenadas y su año de fundación
 PREFIX schema: <https://schema.org/>
 PREFIX owl:    <http://www.w3.org/2002/07/owl#>
 

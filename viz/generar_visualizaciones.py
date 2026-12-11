@@ -1,15 +1,16 @@
-"""Apartado 6: genera las dos visualizaciones a partir de las vistas del almacén.
+"""Apartado 6: crea las dos visualizaciones a partir de las vistas del almacén.
 
 Lee las vistas de P1 a P5 con el rol de solo lectura (SET ROLE rol_lectura) y escribe:
-  viz/datos/*.csv                los datos exactos que dibuja cada visualización
+  viz/datos/*.csv                exactamente los datos que dibuja cada visualización
   viz/v1_carreras_ua.html        P1 y P2: carreras de la UA (empleo, sueldo, nota de corte, primer empleo)
   viz/v2_grado_frente_fp.html    P3, P4 y P5: grado frente a FP (comparación, brecha de género, evolución)
 
-Las páginas usan Vega-Lite (gramática de visualización declarativa, licencia BSD-3), que se
-carga desde un CDN. Los datos van dentro de cada página: basta con abrirla en el navegador.
-Los textos con las conclusiones se calculan aquí, a partir de los mismos datos que se dibujan.
+Las páginas usan Vega-Lite, una forma de describir gráficos en JSON (licencia BSD-3) que se carga
+desde un CDN. Los datos van dentro de cada página, así que basta con abrirla en el navegador. Los
+textos con las conclusiones también se calculan aquí, con los mismos datos que se dibujan: si
+cambian los datos, cambian las conclusiones.
 
-Requisito: el contenedor de docker compose en marcha (docker compose up -d).
+Necesita el contenedor de docker compose en marcha (docker compose up -d).
 Uso: py viz/generar_visualizaciones.py
 """
 import csv
@@ -25,7 +26,7 @@ VIZ = RAIZ / "viz"
 DATOS = VIZ / "datos"
 CONTENEDOR = "almacen_empleo_mysql"
 
-# Colores de Okabe e Ito, distinguibles con los tipos comunes de daltonismo.
+# Colores de Okabe e Ito: se distinguen bien con los tipos de daltonismo más comunes.
 AZUL = "#0072B2"      # grado universitario
 NARANJA = "#E69F00"   # FP de grado superior
 APAGADO = "#C7D0DA"   # lo que no está resaltado
@@ -45,7 +46,7 @@ CAMPO_CORTO = {
 
 # ---------------------------------------------------------------- acceso al almacén
 def consultar(sql):
-    """Ejecuta una consulta con el rol de solo lectura y devuelve una lista de diccionarios."""
+    """Lanza una consulta con el rol de solo lectura y devuelve una lista de diccionarios."""
     orden = ["docker", "exec", "-i", CONTENEDOR, "mysql", "-upractica", "-ppractica", "-B",
              "--default-character-set=utf8mb4", "almacen_empleo", "-e", "SET ROLE rol_lectura; " + sql]
     r = subprocess.run(orden, capture_output=True, text=True, encoding="utf-8")
@@ -87,7 +88,7 @@ def lista(nombres):
 
 
 def corto(titulacion):
-    """Nombre corto para los ejes: sin «Grado en» y con los dobles grados abreviados."""
+    """Nombre corto para los ejes: quita «Grado en» y abrevia los dobles grados."""
     t = titulacion.replace("PCEO ", "")
     if "/" in t:
         partes = [p.strip().replace("Grado en ", "") for p in t.split("/")]
@@ -118,7 +119,7 @@ CONFIG = {
 
 
 def pagina(titulo, intro, controles, spec, hallazgos, lectura, fuentes):
-    """Página HTML autocontenida (salvo Vega-Lite, que llega desde el CDN)."""
+    """Monta la página HTML completa, con todo dentro menos Vega-Lite, que llega desde el CDN."""
     spec_json = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     locale = json.dumps(LOCALE_ES, ensure_ascii=False)
     return f"""<!DOCTYPE html>
@@ -195,7 +196,7 @@ def visualizacion_1():
         ORDER BY titulacion, nombre_centro""")
     tit = {}
     for f in filas:
-        if f["titulacion"] in tit:          # misma titulación en otro centro: mismos datos de empleo
+        if f["titulacion"] in tit:          # la misma titulación en otro centro: mismos datos, solo se añade el centro
             tit[f["titulacion"]]["centros"] += " / " + (f["nombre_centro"] or "")
             continue
         tit[f["titulacion"]] = {
@@ -221,7 +222,7 @@ def visualizacion_1():
     enc = []
     for f in enc_filas:
         etiqueta = corto(f["grado"])
-        if veces[f["grado"]] > 1:     # Relaciones Laborales: un plan en Alicante y otro en Elda
+        if veces[f["grado"]] > 1:     # Relaciones Laborales tiene un plan en Alicante y otro en Elda
             etiqueta += " (Elda)" if "ELDA" in (f["nombre_centro"] or "").upper() else " (Alicante)"
         enc.append({
             "grado": f["grado"], "etiqueta": etiqueta, "plan": f["codigo_plan_ua"], "centro": f["nombre_centro"] or "",
@@ -273,7 +274,7 @@ def visualizacion_1():
             {"filter": "isValid(datum.valor)"},
             {"calculate": "indicador == 'base' ? format(datum.valor, ',.0f') + ' €' : indicador == 'dif_tasa' ? "
                           "format(datum.valor, '+.1f') : format(datum.valor, '.1f') + ' %'", "as": "valor_txt"},
-            # la cifra va a la derecha de la barra y de la marca de referencia, para que no se monten
+            # la cifra se pone a la derecha de la barra y de la marca de referencia, para que no se pisen
             {"calculate": "datum.valor < 0 ? 0 : isValid(datum.ref) ? max(datum.valor, datum.ref) : datum.valor", "as": "pos_txt"},
         ],
         "width": 360, "height": {"step": 17},

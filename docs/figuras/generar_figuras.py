@@ -1,14 +1,15 @@
-"""Genera las figuras del diseño del almacén (apartado 3).
+"""Dibuja los diagramas del almacén de datos (apartado 3).
 
-Cada figura se escribe en tres formatos a partir del mismo modelo:
-  * .drawio : editable en draw.io (diagrams.net), la herramienta de la asignatura
-  * .svg    : vectorial
-  * .png    : para insertar en la memoria
+De un mismo modelo salen tres ficheros por figura:
+  * .drawio : para retocarlo a mano en draw.io (diagrams.net), la herramienta de la asignatura
+  * .svg    : la versión vectorial
+  * .png    : la que va en la memoria
 
-Figura 3.1: modelo conceptual multidimensional en notación UML (clases con
-estereotipos «Hecho», «Dimensión» y «Nivel»; roll-up entre niveles con su
-multiplicidad; generalización para la jerarquía generalizada de estudios).
-Figura 3.2: esquema lógico (constelación de hechos en MySQL).
+Figura 3.1: el modelo conceptual en UML. Cada caja dice qué papel tiene («Hecho», «Dimensión»
+o «Nivel»), las flechas de roll-up dicen cómo se sube de un nivel al siguiente y con qué
+multiplicidad, y el triángulo de generalización muestra que los estudios siguen un camino
+distinto según sean de grado o de FP.
+Figura 3.2: el esquema lógico, o sea, las tablas tal como están en MySQL (constelación de hechos).
 
 Uso (desde la raíz del proyecto):
     py docs/figuras/generar_figuras.py
@@ -44,7 +45,7 @@ class Caja:
         return self.x + self.w / 2, self.y + self.h / 2
 
     def borde(self, hacia):
-        """Punto del borde en la dirección del punto 'hacia'."""
+        """Devuelve el punto del borde de la caja que mira hacia el punto 'hacia': ahí empieza o acaba la línea."""
         cx, cy = self.centro
         dx, dy = hacia[0] - cx, hacia[1] - cy
         if dx == 0 and dy == 0:
@@ -64,8 +65,9 @@ class Figura:
         return c
 
     def enlace(self, a, b, tipo="asociacion", etiqueta=None, mult=None, puntos=(), inicio=None, fin=None):
-        """tipo: asociacion (línea), rollup (flecha abierta hacia b), generalizacion (triángulo hacia b).
-        puntos: puntos intermedios para rodear otras cajas; inicio y fin: puntos fijos en el borde."""
+        """Une dos cajas. tipo: asociacion (una línea), rollup (flecha abierta hacia b) o generalizacion
+        (triángulo hacia b). puntos: codos intermedios para no atravesar otras cajas; inicio y fin: puntos
+        fijos del borde, por si la línea tiene que salir por un sitio concreto."""
         self.enlaces.append((a, b, tipo, etiqueta, mult, list(puntos), inicio, fin))
 
     def nota(self, x, y, w, lineas):
@@ -100,7 +102,7 @@ class Figura:
                 mx, my = x2 - 30 * ux - 15 * uy, y2 - 30 * uy + 15 * ux
                 frente.append(f"<text x='{mx:.1f}' y='{my + 4:.1f}' text-anchor='middle' font-family='{FUENTE}' font-size='13' "
                               f"font-weight='bold' fill='{TINTA}'>{escape(mult)}</text>")
-            if etiqueta:  # en el tramo más largo
+            if etiqueta:  # la etiqueta va en el tramo más largo, donde mejor se lee
                 (sx, sy), (ex, ey) = max(zip(trazo, trazo[1:]), key=lambda s: (s[1][0] - s[0][0]) ** 2 + (s[1][1] - s[0][1]) ** 2)
                 mx, my = (sx + ex) / 2, (sy + ey) / 2
                 ancho = 7.4 * len(etiqueta) + 12
@@ -300,8 +302,8 @@ def logico():
             "afa": ["curso", "momento", "sexo", "estudio"],
             "afc": ["curso", "momento", "estudio", "terr"],
             "heu": ["curso", "estudio", "univ"]}
-    # Cada dimensión tiene un carril vertical a cada lado (bus): las claves foráneas
-    # salen del hecho en horizontal, recorren el carril y entran en la dimensión.
+    # Para que las líneas no se crucen por todas partes, cada dimensión tiene un carril vertical
+    # a cada lado: la clave foránea sale del hecho en horizontal, recorre el carril y entra en la dimensión.
     orden = ["curso", "momento", "sexo", "estudio", "univ", "tipo", "terr"]
     carril_izq = {d: 365 + 19 * i for i, d in enumerate(orden)}
     carril_der = {d: 985 - 19 * i for i, d in enumerate(orden)}
@@ -318,7 +320,7 @@ def logico():
             else:
                 x_c = carril_der[d]
                 inicio, fin = (caja.x, yh), (dim.x + dim.w, yd)
-            if d == "terr" and izquierda:  # entra por abajo, rodeando dim_tipo_univ.
+            if d == "terr" and izquierda:  # entra por abajo y rodea dim_tipo_univ para no cruzarla
                 fondo_y = dim.y + dim.h + 12
                 f.enlace(h, d, puntos=[(x_c, yh), (x_c, fondo_y), (dim.x + 20, fondo_y)],
                          inicio=inicio, fin=(dim.x + 20, dim.y + dim.h))

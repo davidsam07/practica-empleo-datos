@@ -1,8 +1,8 @@
 -- =====================================================================
--- Roles de acceso (principio de mínimo privilegio)
---   rol_lectura : visualizaciones y consultas; solo lee el almacén
---   rol_carga   : Pentaho; escribe en el almacén y gestiona staging
--- Para dar acceso a un usuario:
+-- Roles de acceso: cada uno puede hacer solo lo que necesita (mínimo privilegio)
+--   rol_lectura : para las visualizaciones y las consultas; solo puede leer el almacén
+--   rol_carga   : para Pentaho; escribe en el almacén y gestiona staging
+-- Para dar acceso a alguien:
 --   CREATE USER 'nombre'@'%' IDENTIFIED BY '...';
 --   GRANT 'rol_lectura' TO 'nombre'@'%';
 --   SET DEFAULT ROLE ALL TO 'nombre'@'%';

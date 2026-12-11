@@ -32,8 +32,8 @@
   </info>
   <notepads>
     <notepad>
-      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y su identificador acompaña a cada hecho (id_ejecucion).
-El job la cierra al final con el número de filas leídas y cargadas.</note>
+      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y cada hecho lleva su identificador (id_ejecucion),
+así se sabe de qué carga viene cada dato. El job cierra la fila al final con las filas leídas y cargadas.</note>
       <xloc>64</xloc><yloc>24</yloc><width>560</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -42,9 +42,9 @@ El job la cierra al final con el número de filas leídas y cargadas.</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Variables y parámetros: la promoción y el momento de los datos de empleo de QEDU y la fecha de descarga son parámetros
-(QEDU_PROMOCION_EMPLEO, QEDU_MOMENTO_EMPLEO, QEDU_FECHA_EXTRACCION); el job los fija con Set variables y el paso Get variables los lee.
-La nota de corte definitiva es la del curso anterior al de la oferta: se calcula partiendo el curso (splitting) y restando 1.</note>
+      <note>Variables y parámetros: la promoción y el momento de los datos de empleo de QEDU, y la fecha de descarga, llegan como parámetros
+(QEDU_PROMOCION_EMPLEO, QEDU_MOMENTO_EMPLEO, QEDU_FECHA_EXTRACCION): el job los fija con Set variables y aquí los lee Get variables.
+La nota de corte definitiva es la del curso anterior al de la oferta, así que se parte el curso (splitting) y se le resta 1.</note>
       <xloc>704</xloc><yloc>0</yloc><width>780</width><heigth>56</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

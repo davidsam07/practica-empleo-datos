@@ -1,13 +1,14 @@
-"""Comprueba que las tripletas de rdf/salida/empleo_estudios.ttl son correctas y escribe rdf/salida/informe_validacion.md.
+"""Comprueba que las tripletas de rdf/salida/empleo_estudios.ttl están bien y escribe rdf/salida/informe_validacion.md.
 
-Comprobaciones:
-  1. Sintaxis: el fichero Turtle se puede leer.
-  2. Recuento: número de tripletas, de recursos por clase y de usos de cada propiedad (lo que pide el enunciado).
-  3. Vocabulario: todas las clases y propiedades schema: existen en schema.org. Se compara con el vocabulario oficial,
-     que se descarga una vez en rdf/vocabulario/ (no se sube al repositorio).
-  4. Reglas de calidad (SHACL): rdf/formas_shacl.ttl, con pyshacl.
-  5. Fidelidad: los recuentos del RDF coinciden con los del almacén.
-  Además ejecuta las consultas SPARQL de rdf/consultas/ y guarda sus resultados en el informe.
+Qué mira:
+  1. Sintaxis: que el fichero Turtle se pueda leer.
+  2. Recuentos: cuántas tripletas hay, cuántos recursos de cada clase y cuántas veces se usa cada
+     propiedad (es lo que pide el enunciado).
+  3. Vocabulario: que todas las clases y propiedades schema: existan de verdad en schema.org. Se
+     compara con el vocabulario oficial, que se descarga una vez en rdf/vocabulario/ (no se sube al repo).
+  4. Reglas de calidad (SHACL): las de rdf/formas_shacl.ttl, con pyshacl.
+  5. Fidelidad: que los recuentos del RDF coincidan con los del almacén.
+  Al final ejecuta las consultas SPARQL de rdf/consultas/ y mete sus resultados en el informe.
 
 Uso (desde la raíz del proyecto, con el contenedor de MySQL en marcha):
     py rdf/validar_rdf.py

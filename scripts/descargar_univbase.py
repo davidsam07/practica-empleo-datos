@@ -1,17 +1,15 @@
-"""Descarga de UNIVbase (Ministerio de Ciencia, Innovación y Universidades) las
-tablas de la Estadística de afiliación a la Seguridad Social de los egresados
-universitarios de grado.
+"""Descarga de UNIVbase (Ministerio de Ciencia, Innovación y Universidades) las tablas de la
+estadística de afiliación a la Seguridad Social de los titulados de grado.
 
-Para cada indicador descarga, sin modificarla, la tabla por ámbito de estudio y
-sexo en tres niveles: total nacional (_tot), comunidad autónoma (_ca) y
-universidad (_univ). Los CSV se guardan comprimidos con gzip (sin modificar su
-contenido) en data/raw/univbase/<carpeta>/, porque cada tabla trae el producto
-completo de todas sus dimensiones y sin comprimir suman más de 300 MB. Pentaho
-los lee directamente (paso Text file input, compresión GZip). Se genera además
-data/raw/univbase/indice_tablas.csv con el título, la URL y la fecha.
+Para cada indicador baja, sin tocarla, la tabla por ámbito de estudio y sexo en tres niveles:
+toda España (_tot), comunidad autónoma (_ca) y universidad (_univ). Los CSV se guardan
+comprimidos con gzip en data/raw/univbase/<carpeta>/. ¿Por qué comprimidos? Porque cada tabla
+trae todas las combinaciones posibles de sus dimensiones y, sin comprimir, entre todas pasan de
+300 MB. El contenido no cambia, y Pentaho los lee así directamente (paso Text file input con
+compresión GZip). También crea data/raw/univbase/indice_tablas.csv con el título, la URL y la fecha.
 
-Indicadores: GRADO_TASAAFIL (tasa de afiliación), GRADO_BCM (base media de
-cotización) y GRADO_TCONTRATO (tipo de contrato).
+Indicadores: GRADO_TASAAFIL (tasa de afiliación), GRADO_BCM (base media de cotización) y
+GRADO_TCONTRATO (tipo de contrato).
 
 Uso (desde la raíz del proyecto):
     py scripts/descargar_univbase.py
@@ -61,7 +59,7 @@ def main():
             d.raise_for_status()
             destino = RAW / carpeta / f"{tabla}.csv.gz"
             destino.parent.mkdir(parents=True, exist_ok=True)
-            # Contenido original sin tocar, solo comprimido: la limpieza se hace en Pentaho
+            # El contenido va tal cual, solo comprimido: limpiar es cosa de Pentaho
             destino.write_bytes(gzip.compress(d.content))
             print(f"  {tabla}: {len(d.content) / 1024 / 1024:.1f} MB "
                   f"({destino.stat().st_size / 1024 / 1024:.1f} MB comprimido)")

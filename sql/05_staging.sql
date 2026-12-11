@@ -1,7 +1,7 @@
 -- =====================================================================
--- Tablas de aterrizaje (staging) que llenan las transformaciones de Pentaho.
--- Se crean aquí, antes de ejecutar el ETL, y cada transformación las vacía
--- al empezar con la opción "Truncate table" de su salida a tabla.
+-- Tablas intermedias (staging), donde Pentaho deja los datos limpios antes de
+-- cargarlos en el almacén. Se crean aquí, antes de lanzar el ETL, y cada
+-- transformación las vacía al empezar (opción "Truncate table" de su salida a tabla).
 -- =====================================================================
 SET NAMES utf8mb4;
 USE staging_empleo;

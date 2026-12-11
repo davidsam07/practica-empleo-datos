@@ -30,7 +30,7 @@
   <notepads>
     <notepad>
       <note>Duplicados y redundancia: las filas &quot;Total&quot;, &quot;Total Públicas&quot;... repiten cifras de la tabla nacional,
-y el % de temporales es 100 menos el de indefinidos. No se cargan.
+y el % de temporales es 100 menos el de indefinidos. Ninguno de los dos se carga.
 Valores faltantes: casillas vacías por secreto estadístico. Errores: 24.147,35 a número y &quot;4 años&quot; a 4.</note>
       <xloc>656</xloc><yloc>448</yloc><width>620</width><heigth>56</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>

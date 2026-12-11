@@ -1,8 +1,8 @@
-"""Descarga el informe de inserción laboral de grados de la UA (2025).
+"""Descarga el informe de inserción laboral de los grados de la UA (2025).
 
-El informe no tiene una licencia abierta explícita, así que el PDF no se publica
-en el repositorio (está en .gitignore): se descarga de la web de la UA con este
-script y solo se publican los datos extraídos, citando la fuente.
+El informe no tiene una licencia abierta clara, así que el PDF no lo subimos al repositorio
+(está en .gitignore). Quien quiera repetir el trabajo lo baja de la web de la UA con este
+script; en el repositorio solo van los datos que sacamos de él, citando la fuente.
 
 Uso (desde la raíz del proyecto):
     py scripts/descargar_informe_ua.py

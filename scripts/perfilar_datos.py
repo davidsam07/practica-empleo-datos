@@ -1,7 +1,8 @@
-"""Perfila la calidad de los datos originales (data/raw) y escribe el informe
-docs/perfil_de_datos.md. Las dimensiones de calidad siguen la norma ISO/IEC
-25012: completitud, exactitud (valores dentro de rango), consistencia
-(formatos y etiquetas), unicidad y actualidad.
+"""Revisa la calidad de los datos originales (data/raw) y escribe el informe docs/perfil_de_datos.md.
+
+Mira las dimensiones de calidad de la norma ISO/IEC 25012: completitud (¿faltan datos?),
+exactitud (¿los valores están en un rango lógico?), consistencia (¿los formatos y las etiquetas
+son siempre iguales?), unicidad (¿hay repetidos?) y actualidad.
 
 Uso (desde la raíz del proyecto):
     py scripts/perfilar_datos.py
@@ -27,7 +28,7 @@ def lineas(p):
 
 
 def numero(v, punto_miles=False):
-    """Convierte texto en float según el formato de la fuente. None si no es número.
+    """Pasa un texto a número según cómo escribe los números cada fuente. None si no es un número.
 
     UNIVbase y EDUCAbase usan punto de miles y coma decimal ('22.168,40', '26.798');
     QEDU usa espacio de miles y coma decimal ('36 968,3 €') o punto decimal ('12.72').
@@ -48,7 +49,7 @@ def cuartiles(xs):
 
 
 def perfil_tablas(patron):
-    """Filas, vacías, rangos por unidad, atípicos y etiquetas de las tablas estadísticas."""
+    """Filas, casillas vacías, rangos por unidad, atípicos y etiquetas de las tablas estadísticas."""
     filas = vacias = fuera_rango = 0
     valores = defaultdict(list)
     etiquetas = defaultdict(set)
@@ -69,7 +70,7 @@ def perfil_tablas(patron):
                 vacias += 1
                 continue
             x = numero(v, punto_miles=True)
-            # En la tabla de sueldos nacional, los tramos ('BCM. De 6.000 a 12.000') son porcentajes
+            # Ojo: en la tabla nacional de sueldos, los tramos ('BCM. De 6.000 a 12.000') son porcentajes, no euros
             es_tramo = i_ind is not None and c[i_ind].startswith("BCM.")
             # En FP la columna de sueldo mezcla la media y los límites de los quintiles
             es_quintil = i_med is not None and c[i_med] != "Media"

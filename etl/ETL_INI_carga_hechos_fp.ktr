@@ -29,8 +29,8 @@
   </info>
   <notepads>
     <notepad>
-      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y su identificador acompaña a cada hecho (id_ejecucion).
-El job la cierra al final con el número de filas leídas y cargadas.</note>
+      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y cada hecho lleva su identificador (id_ejecucion),
+así se sabe de qué carga viene cada dato. El job cierra la fila al final con las filas leídas y cargadas.</note>
       <xloc>64</xloc><yloc>24</yloc><width>560</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -39,8 +39,8 @@ El job la cierra al final con el número de filas leídas y cargadas.</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Una fila del hecho es atípica o provisional si lo es alguno de sus indicadores: la consulta lo calcula con una función de ventana
-(MAX ... OVER) antes de pivotar. &quot;Todas las familias&quot; es el nivel Todos de la jerarquía de estudios.</note>
+      <note>Si alguno de los indicadores de una fila es atípico o provisional, se marca la fila entera. La consulta lo calcula con una
+función de ventana (MAX ... OVER) antes de pivotar. &quot;Todas las familias&quot; es el nivel Todos de la jerarquía de estudios.</note>
       <xloc>704</xloc><yloc>0</yloc><width>720</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

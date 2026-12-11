@@ -1,13 +1,14 @@
-"""Métrica M4 (fidelidad): compara 50 cifras del almacén, elegidas al azar, con los ficheros originales.
+"""Métrica M4 (fidelidad): ¿las cifras del almacén son las mismas que las de las fuentes?
 
-Para cada cifra busca la misma combinación (estudio, universidad o territorio, sexo, promoción,
-años desde que terminaron) en data/raw y lee el número tal como está escrito en la fuente, sin
-pasar por el ETL: solo interpreta su formato ("36 968,3 €", "81,59%", "14.369", "19 %").
-La muestra se reparte entre las cuatro fuentes y usa una semilla fija, así que se puede repetir.
+Elige 50 cifras del almacén al azar y, para cada una, busca la misma combinación (estudio,
+universidad o territorio, sexo, promoción y años desde que acabaron) en data/raw. Allí lee el
+número tal como lo escribe la fuente, sin pasar por el ETL; lo único que hace es entender su
+formato ("36 968,3 €", "81,59%", "14.369", "19 %"). La muestra se reparte entre las cuatro
+fuentes y usa una semilla fija, así que siempre salen las mismas cifras.
 
-Escribe docs/fidelidad_m4.md con las 50 comparaciones. Objetivo de la métrica: 0 diferencias.
-Con --prueba suma 0,01 a cada cifra del almacén para comprobar que el script detecta las diferencias.
-Requisito: el contenedor de docker compose en marcha.
+El resultado va a docs/fidelidad_m4.md, con las 50 comparaciones. Lo que buscamos: 0 diferencias.
+Con --prueba suma 0,01 a cada cifra del almacén, para comprobar que el script sí detecta los errores.
+Necesita el contenedor de docker compose en marcha.
 Uso: py scripts/comprobar_fidelidad.py [--prueba]
 """
 import csv
@@ -42,14 +43,14 @@ def consultar(sql):
 
 
 def norm(texto):
-    """Clave de comparación: sin tildes, en minúsculas y sin llamadas a nota ni la marca (p)."""
+    """Clave para comparar nombres: sin tildes, en minúsculas y sin llamadas a nota ni la marca (p)."""
     t = re.sub(r"\s*\((?:p|\d+)\)", "", str(texto))
     t = unicodedata.normalize("NFKD", t.lower())
     return " ".join("".join(c for c in t if not unicodedata.combining(c)).split())
 
 
 def numero(texto):
-    """Interpreta el número tal como lo escribe la fuente. None si la fuente no da valor."""
+    """Lee el número tal como lo escribe la fuente. Devuelve None si la fuente no da valor."""
     if texto is None:
         return None
     t = re.sub(r"\(\d+\)", "", texto).replace("€", "").replace("%", "")
@@ -64,7 +65,7 @@ def numero(texto):
 
 
 def comunidad(nombre):
-    """«Madrid (Comunidad de)» y «Madrid, Comunidad de» se escriben en el almacén «Comunidad de Madrid»."""
+    """«Madrid (Comunidad de)» y «Madrid, Comunidad de» son lo mismo: en el almacén se llama «Comunidad de Madrid»."""
     if nombre == "Estado":
         return "Universidades de ámbito estatal"
     m = re.fullmatch(r"(.+) \((.+)\)", nombre) or re.fullmatch(r"(.+), (.+)", nombre)
@@ -75,7 +76,7 @@ def leer(ruta):
     abrir = gzip.open if ruta.suffix == ".gz" else open
     with abrir(ruta, "rt", encoding="utf-8-sig", newline="") as f:
         filas = list(csv.DictReader(f, delimiter=";"))
-    # algunas cabeceras llevan llamadas a nota, como «Familia profesional (1)» o «Medida (2)»
+    # ojo: algunas cabeceras llevan llamadas a nota, como «Familia profesional (1)» o «Medida (2)»
     return [{re.sub(r"\s*\(\d+\)", "", k): v for k, v in fila.items()} for fila in filas]
 
 
@@ -247,7 +248,7 @@ def main():
                "UNIVbase, España": indice_univbase("tot"), "UNIVbase, comunidad": indice_univbase("ca"),
                "EDUCAbase, familia": indice_fp(), "EDUCAbase, comunidad": None, "Encuesta de la UA": indice_encuesta()}
     indices["EDUCAbase, comunidad"] = indices["EDUCAbase, familia"]
-    # Prueba en negativo: con --prueba se suma 0,01 a cada cifra del almacén y deben salir 50 diferencias
+    # Prueba al revés: con --prueba se estropea a propósito cada cifra (+0,01) y tienen que salir las 50 diferencias
     desvio = 0.01 if "--prueba" in sys.argv else 0.0
     azar = random.Random(SEMILLA)
     resultados = []

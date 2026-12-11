@@ -29,9 +29,9 @@
   </info>
   <notepads>
     <notepad>
-      <note>Valores atípicos (bases de cotización): se marcan, no se borran. Dos reglas: menos de 9.000 euros al año
-a jornada completa es imposible; y por grupo (nivel, indicador, momento), fuera de Q1 - 3 RIQ o Q3 + 3 RIQ.
-Validación: el Data validator comprueba las reglas del dominio; lo que no las cumple va a un fichero.</note>
+      <note>Valores atípicos (bases de cotización): se marcan, no se borran, porque pueden ser reales. Hay dos reglas:
+menos de 9.000 euros al año a jornada completa es imposible; y, en su grupo (nivel, indicador, momento),
+quedar fuera de Q1 - 3 RIQ o Q3 + 3 RIQ. Validación: el Data validator aparta en un fichero lo que no cuadra.</note>
       <xloc>2416</xloc><yloc>512</yloc><width>640</width><heigth>56</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -40,8 +40,8 @@ Validación: el Data validator comprueba las reglas del dominio; lo que no las c
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Los nombres de campo se definen aquí y no se leen de la cabecera: EDUCAbase añade llamadas a nota
-distintas en cada tabla (&quot;Ciclo-grupo (1)&quot;, &quot;(3)&quot;).</note>
+      <note>Los nombres de campo se escriben aquí a mano, no se leen de la cabecera: EDUCAbase les pone llamadas
+a nota distintas en cada tabla (&quot;Ciclo-grupo (1)&quot;, &quot;(3)&quot;).</note>
       <xloc>64</xloc><yloc>448</yloc><width>520</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

@@ -1,4 +1,4 @@
-# P1: titulaciones de la Universidad de Alicante con más empleo, su sueldo y su nota de corte
+# P1: ¿qué titulaciones de la UA tienen más empleo? Con su sueldo y su nota de corte
 PREFIX schema: <https://schema.org/>
 PREFIX var:    <http://example.org/empleo/variable/>
 PREFIX univ:   <http://example.org/empleo/universidad/>

@@ -29,8 +29,8 @@
   </info>
   <notepads>
     <notepad>
-      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y su identificador acompaña a cada hecho (id_ejecucion).
-El job la cierra al final con el número de filas leídas y cargadas.</note>
+      <note>Auditoría: se abre una fila en ctl_etl_ejecucion y cada hecho lleva su identificador (id_ejecucion),
+así se sabe de qué carga viene cada dato. El job cierra la fila al final con las filas leídas y cargadas.</note>
       <xloc>64</xloc><yloc>24</yloc><width>560</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
@@ -39,9 +39,9 @@ El job la cierra al final con el número de filas leídas y cargadas.</note>
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Row denormaliser: staging guarda una fila por indicador; el hecho, una columna por medida. Necesita la entrada ordenada por la
-clave del hecho: Sort rows en el hecho por universidad y ORDER BY en la consulta para los agregados, que tienen muchas más filas.
-Database lookup traduce cada clave natural (curso, sexo, ámbito, comunidad, tipo) a la clave subrogada de su dimensión.</note>
+      <note>Row denormaliser: en staging hay una fila por indicador y en el hecho, una columna por medida. Para pivotar, la entrada tiene que
+llegar ordenada por la clave del hecho: Sort rows en el de universidad y ORDER BY en los agregados, que son mucho más grandes.
+Database lookup cambia cada clave natural (curso, sexo, ámbito, comunidad, tipo) por la clave subrogada de su dimensión.</note>
       <xloc>704</xloc><yloc>0</yloc><width>760</width><heigth>56</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>

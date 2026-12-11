@@ -29,7 +29,7 @@
   </info>
   <notepads>
     <notepad>
-      <note>Comunidad: &quot;Madrid, Comunidad de&quot; -&gt; &quot;Comunidad de Madrid&quot; con una expresión regular, el nombre de dim_territorio.
+      <note>Comunidad: &quot;Madrid, Comunidad de&quot; pasa a &quot;Comunidad de Madrid&quot;, como en dim_territorio, con una expresión regular.
 La fila TOTAL es España, que ya está en la tabla por familia; &quot;..&quot; es secreto estadístico y no se carga.</note>
       <xloc>544</xloc><yloc>32</yloc><width>640</width><heigth>40</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>

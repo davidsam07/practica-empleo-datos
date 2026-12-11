@@ -1,16 +1,16 @@
-"""Apartado 5: transforma una parte del almacén a tripletas RDF con el vocabulario schema.org.
+"""Apartado 5: convierte una parte del almacén en tripletas RDF con el vocabulario de schema.org.
 
-Lee las tablas ya cargadas por Pentaho en almacen_empleo (necesita el contenedor de MySQL en marcha:
-docker compose up -d) y escribe rdf/salida/empleo_estudios.ttl.
+Lee las tablas que ya ha cargado Pentaho en almacen_empleo, así que el contenedor de MySQL tiene
+que estar en marcha (docker compose up -d). El resultado va a rdf/salida/empleo_estudios.ttl.
 
-Diseño de clases (ver rdf/README.md):
-  - schema:Dataset                          el conjunto de datos y sus fuentes
+Qué clase de schema.org usamos para cada cosa (más detalle en rdf/README.md):
+  - schema:Dataset                          el conjunto de datos y de dónde sale
   - schema:CollegeOrUniversity              las universidades, enlazadas con Wikidata (owl:sameAs)
   - schema:EducationalOrganization          los centros (facultades y escuelas)
   - schema:EducationalOccupationalProgram   las titulaciones de grado
-  - schema:Offer                            la oferta de cada titulación en un centro: plazas y precio del crédito
-  - schema:DefinedTerm / DefinedTermSet     vocabularios controlados: campos ISCED-F 2013, ámbitos de UNIVbase
-                                            y familias profesionales de FP (con skos:broader hacia el campo ISCED-F)
+  - schema:Offer                            lo que ofrece cada centro de cada titulación: plazas y precio del crédito
+  - schema:DefinedTerm / DefinedTermSet     las listas cerradas de términos: campos ISCED-F 2013, ámbitos de UNIVbase
+                                            y familias de FP (que apuntan a su campo ISCED-F con skos:broader)
   - schema:StatisticalVariable              qué se mide (tasa de afiliación, base de cotización, meses hasta el primer empleo...)
   - schema:Observation                      cada valor medido, sobre una titulación, una oferta, un ámbito o una familia
 
@@ -36,11 +36,11 @@ SCHEMA = Namespace("https://schema.org/")
 EX = Namespace("http://example.org/empleo/")
 WD = Namespace("http://www.wikidata.org/entity/")
 
-PROMOCION, MOMENTO = "2019-2020", 4  # corte común para comparar grado y FP: promoción 2019-2020, cuatro años después
+PROMOCION, MOMENTO = "2019-2020", 4  # grado y FP se comparan en el mismo punto: la promoción 2019-2020, cuatro años después de acabar
 
 
 def consulta(sql):
-    """Ejecuta una consulta en el almacén y devuelve una lista de diccionarios (NULL -> None)."""
+    """Lanza una consulta contra el almacén y devuelve una lista de diccionarios (los NULL pasan a None)."""
     orden = ["docker", "exec", "-i", CONTENEDOR, "mysql", "-upractica", "-ppractica", "-B", "--default-character-set=utf8mb4",
              "almacen_empleo", "-e", sql]
     r = subprocess.run(orden, capture_output=True, text=True, encoding="utf-8")
@@ -278,7 +278,7 @@ class Generador:
                                  error=f["error_muestral"])
 
     def comparacion_grado_fp(self):
-        """Observaciones de España para la misma promoción y momento: base del drill-across de P3 en RDF."""
+        """Valores de España de la misma promoción y momento para grado y FP: con ellos, P3 se responde desde el RDF."""
         periodo = f"Promoción {PROMOCION}, {MOMENTO} años después del egreso, España, ambos sexos"
         vs = self.variables
         for f in consulta("SELECT e.clave_origen, a.tasa_afiliacion_media, a.base_media_cotizacion, a.pct_indefinidos FROM agg_insercion_espana a "

@@ -30,7 +30,7 @@
   <notepads>
     <notepad>
       <note>Corregir errores: espacios sobrantes, símbolos (€, %), separador de miles y coma decimal.
-Valores faltantes: NC y N/D pasan a nulo; nunca a cero.
+Valores faltantes: NC y N/D pasan a nulo, nunca a cero (no saber un dato no es lo mismo que un cero).
 Nota de corte: la del curso anterior es la definitiva; la del curso actual se guarda como provisional.</note>
       <xloc>240</xloc><yloc>32</yloc><width>560</width><heigth>64</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
@@ -40,8 +40,8 @@ Nota de corte: la del curso anterior es la definitiva; la del curso actual se gu
       <drawshadow>N</drawshadow>
     </notepad>
     <notepad>
-      <note>Duplicados: 13 titulaciones se ofrecen en dos centros con los mismos datos de empleo.
-La oferta conserva una fila por centro; la titulación (futura dim_estudio) solo una.</note>
+      <note>Duplicados: 13 titulaciones se ofrecen en dos centros, con los mismos datos de empleo.
+En la oferta queda una fila por centro; en la titulación (luego dim_estudio), solo una.</note>
       <xloc>1120</xloc><yloc>560</yloc><width>500</width><heigth>48</heigth>
       <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
       <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
